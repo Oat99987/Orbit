@@ -1,0 +1,165 @@
+{
+  "version": 3,
+  "pages404": true,
+  "caseSensitive": false,
+  "basePath": "",
+  "redirects": [
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "internal": true,
+      "statusCode": 308,
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
+    }
+  ],
+  "headers": [],
+  "rewrites": {
+    "beforeFiles": [],
+    "afterFiles": [],
+    "fallback": []
+  },
+  "dynamicRoutes": [
+    {
+      "page": "/api/guilds/[guildId]",
+      "regex": "^/api/guilds/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPguildId": "nxtPguildId"
+      },
+      "namedRegex": "^/api/guilds/(?<nxtPguildId>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/guilds/[guildId]/export",
+      "regex": "^/api/guilds/([^/]+?)/export(?:/)?$",
+      "routeKeys": {
+        "nxtPguildId": "nxtPguildId"
+      },
+      "namedRegex": "^/api/guilds/(?<nxtPguildId>[^/]+?)/export(?:/)?$"
+    },
+    {
+      "page": "/api/guilds/[guildId]/features/[feature]",
+      "regex": "^/api/guilds/([^/]+?)/features/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPguildId": "nxtPguildId",
+        "nxtPfeature": "nxtPfeature"
+      },
+      "namedRegex": "^/api/guilds/(?<nxtPguildId>[^/]+?)/features/(?<nxtPfeature>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/guilds/[guildId]/jobs",
+      "regex": "^/api/guilds/([^/]+?)/jobs(?:/)?$",
+      "routeKeys": {
+        "nxtPguildId": "nxtPguildId"
+      },
+      "namedRegex": "^/api/guilds/(?<nxtPguildId>[^/]+?)/jobs(?:/)?$"
+    },
+    {
+      "page": "/api/guilds/[guildId]/permissions",
+      "regex": "^/api/guilds/([^/]+?)/permissions(?:/)?$",
+      "routeKeys": {
+        "nxtPguildId": "nxtPguildId"
+      },
+      "namedRegex": "^/api/guilds/(?<nxtPguildId>[^/]+?)/permissions(?:/)?$"
+    },
+    {
+      "page": "/api/guilds/[guildId]/users/[userId]",
+      "regex": "^/api/guilds/([^/]+?)/users/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPguildId": "nxtPguildId",
+        "nxtPuserId": "nxtPuserId"
+      },
+      "namedRegex": "^/api/guilds/(?<nxtPguildId>[^/]+?)/users/(?<nxtPuserId>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/dashboard/[guildId]",
+      "regex": "^/dashboard/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPguildId": "nxtPguildId"
+      },
+      "namedRegex": "^/dashboard/(?<nxtPguildId>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/dashboard/[guildId]/access",
+      "regex": "^/dashboard/([^/]+?)/access(?:/)?$",
+      "routeKeys": {
+        "nxtPguildId": "nxtPguildId"
+      },
+      "namedRegex": "^/dashboard/(?<nxtPguildId>[^/]+?)/access(?:/)?$"
+    },
+    {
+      "page": "/dashboard/[guildId]/commands",
+      "regex": "^/dashboard/([^/]+?)/commands(?:/)?$",
+      "routeKeys": {
+        "nxtPguildId": "nxtPguildId"
+      },
+      "namedRegex": "^/dashboard/(?<nxtPguildId>[^/]+?)/commands(?:/)?$"
+    },
+    {
+      "page": "/dashboard/[guildId]/data",
+      "regex": "^/dashboard/([^/]+?)/data(?:/)?$",
+      "routeKeys": {
+        "nxtPguildId": "nxtPguildId"
+      },
+      "namedRegex": "^/dashboard/(?<nxtPguildId>[^/]+?)/data(?:/)?$"
+    },
+    {
+      "page": "/dashboard/[guildId]/f/[feature]",
+      "regex": "^/dashboard/([^/]+?)/f/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPguildId": "nxtPguildId",
+        "nxtPfeature": "nxtPfeature"
+      },
+      "namedRegex": "^/dashboard/(?<nxtPguildId>[^/]+?)/f/(?<nxtPfeature>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/dashboard/[guildId]/stats",
+      "regex": "^/dashboard/([^/]+?)/stats(?:/)?$",
+      "routeKeys": {
+        "nxtPguildId": "nxtPguildId"
+      },
+      "namedRegex": "^/dashboard/(?<nxtPguildId>[^/]+?)/stats(?:/)?$"
+    }
+  ],
+  "staticRoutes": [
+    {
+      "page": "/",
+      "regex": "^/(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/(?:/)?$"
+    },
+    {
+      "page": "/_not-found",
+      "regex": "^/_not\\-found(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_not\\-found(?:/)?$"
+    },
+    {
+      "page": "/login",
+      "regex": "^/login(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/login(?:/)?$"
+    },
+    {
+      "page": "/servers",
+      "regex": "^/servers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/servers(?:/)?$"
+    }
+  ],
+  "dataRoutes": [],
+  "rsc": {
+    "header": "rsc",
+    "varyHeader": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+    "prefetchHeader": "next-router-prefetch",
+    "didPostponeHeader": "x-nextjs-postponed",
+    "contentTypeHeader": "text/x-component",
+    "suffix": ".rsc",
+    "prefetchSuffix": ".prefetch.rsc",
+    "prefetchSegmentHeader": "next-router-segment-prefetch",
+    "prefetchSegmentSuffix": ".segment.rsc",
+    "prefetchSegmentDirSuffix": ".segments"
+  },
+  "rewriteHeaders": {
+    "pathHeader": "x-nextjs-rewritten-path",
+    "queryHeader": "x-nextjs-rewritten-query"
+  }
+}

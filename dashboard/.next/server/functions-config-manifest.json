@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "functions": {
+    "/api/guilds/[guildId]/export": {},
+    "/api/guilds/[guildId]/jobs": {},
+    "/api/guilds/[guildId]/features/[feature]": {},
+    "/api/guilds/[guildId]/permissions": {},
+    "/api/guilds/[guildId]": {},
+    "/api/guilds/[guildId]/users/[userId]": {}
+  }
+}
