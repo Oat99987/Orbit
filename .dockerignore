@@ -1,0 +1,16 @@
+node_modules/
+**/node_modules/
+.next/
+**/.next/
+data/
+.env
+.env.*
+!.env.example
+*.log
+coverage/
+.git/
+.gitignore
+Dockerfile
+docker-compose.yml
+docs/
+README.md

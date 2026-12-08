@@ -1,0 +1,18 @@
+{
+  "name": "@orbit/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./features": "./src/features.js",
+    "./schema": "./src/schema.js",
+    "./cards": "./src/util/cards.js",
+    "./time": "./src/util/time.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.2.0",
+    "sharp": "^0.34.3"
+  }
+}
