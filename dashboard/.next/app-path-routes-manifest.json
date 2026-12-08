@@ -5,17 +5,17 @@
   "/_not-found/page": "/_not-found",
   "/api/guilds/[guildId]/export/route": "/api/guilds/[guildId]/export",
   "/api/guilds/[guildId]/permissions/route": "/api/guilds/[guildId]/permissions",
-  "/api/guilds/[guildId]/features/[feature]/route": "/api/guilds/[guildId]/features/[feature]",
+  "/api/guilds/[guildId]/users/[userId]/route": "/api/guilds/[guildId]/users/[userId]",
   "/api/guilds/[guildId]/jobs/route": "/api/guilds/[guildId]/jobs",
   "/api/guilds/[guildId]/route": "/api/guilds/[guildId]",
-  "/api/guilds/[guildId]/users/[userId]/route": "/api/guilds/[guildId]/users/[userId]",
+  "/api/guilds/[guildId]/features/[feature]/route": "/api/guilds/[guildId]/features/[feature]",
   "/page": "/",
   "/login/page": "/login",
   "/servers/page": "/servers",
   "/dashboard/[guildId]/f/[feature]/page": "/dashboard/[guildId]/f/[feature]",
   "/dashboard/[guildId]/access/page": "/dashboard/[guildId]/access",
-  "/dashboard/[guildId]/data/page": "/dashboard/[guildId]/data",
-  "/dashboard/[guildId]/commands/page": "/dashboard/[guildId]/commands",
+  "/dashboard/[guildId]/stats/page": "/dashboard/[guildId]/stats",
   "/dashboard/[guildId]/page": "/dashboard/[guildId]",
-  "/dashboard/[guildId]/stats/page": "/dashboard/[guildId]/stats"
+  "/dashboard/[guildId]/commands/page": "/dashboard/[guildId]/commands",
+  "/dashboard/[guildId]/data/page": "/dashboard/[guildId]/data"
 }
