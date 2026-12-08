@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getViewer } from '@/lib/auth.js';
 import { oauthConfigured } from '@/lib/discord.js';
@@ -125,13 +124,13 @@ export default async function LoginPage({ searchParams }) {
           ) : null}
 
           {configured ? (
-            <Link href="/api/auth/login" className="btn-primary mt-7 w-full py-3.5 text-[15px] shadow-glow">
+            <a href="/api/auth/login" className="btn-primary mt-7 w-full py-3.5 text-[15px] shadow-glow">
               <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true">
                 <path d="M20.317 4.369A19.79 19.79 0 0 0 15.437 3c-.21.375-.455.88-.623 1.282a18.27 18.27 0 0 0-5.625 0A12.6 12.6 0 0 0 8.56 3a19.74 19.74 0 0 0-4.88 1.369C.536 9.107-.28 13.725.128 18.28a19.94 19.94 0 0 0 6.03 3.05c.487-.664.921-1.37 1.294-2.114a12.9 12.9 0 0 1-2.037-.98c.171-.125.338-.256.5-.39a14.2 14.2 0 0 0 12.17 0c.164.136.331.265.5.39-.65.386-1.333.714-2.04.98.373.744.807 1.45 1.294 2.114a19.9 19.9 0 0 0 6.033-3.05c.482-5.282-.828-9.86-3.555-13.911ZM8.02 15.5c-1.183 0-2.157-1.086-2.157-2.42 0-1.333.954-2.42 2.157-2.42 1.212 0 2.176 1.096 2.156 2.42 0 1.334-.954 2.42-2.156 2.42Zm7.96 0c-1.183 0-2.157-1.086-2.157-2.42 0-1.333.954-2.42 2.157-2.42 1.212 0 2.176 1.096 2.156 2.42 0 1.334-.944 2.42-2.156 2.42Z" />
               </svg>
               Continue with Discord
               <IconArrowRight className="h-4 w-4" />
-            </Link>
+            </a>
           ) : (
             <div className="mt-7 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-800">
               <p className="font-semibold">Discord OAuth is not configured</p>
