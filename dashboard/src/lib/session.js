@@ -4,6 +4,8 @@ import { cookies } from 'next/headers';
 
 const DEV_SECRET = 'orbit-development-session-secret-please-replace-me-0001';
 
+const useSecureCookies = (process.env.DASHBOARD_URL || '').toLowerCase().startsWith('https://');
+
 /**
  * Dashboard session options. The cookie is encrypted with iron-session and
  * only ever stored httpOnly. In production you must provide SESSION_SECRET
@@ -14,7 +16,7 @@ export const sessionOptions = {
   password: process.env.SESSION_SECRET || DEV_SECRET,
   ttl: 60 * 60 * 24 * 7, // one week
   cookieOptions: {
-    secure: process.env.NODE_ENV === 'production',
+    secure: useSecureCookies,
     httpOnly: true,
     sameSite: 'lax',
     path: '/',
