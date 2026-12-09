@@ -201,7 +201,8 @@ Orbit works on any host that gives you a subdomain and keeps a writable disk, e.
    own VPS, terminate TLS with Caddy or Nginx in front of the dashboard container.
 2. **Environment** — on the dashboard service set:
    ```ini
-   DASHBOARD_URL=https://orbit.example.com
+   # Include the port if your provider shows one in the public address.
+   DASHBOARD_URL=https://orbit.example.com:15190
    NODE_ENV=production
    SESSION_SECRET=<the same long random string>
    PORT=<the port your provider assigns>   # defaults to 3000
@@ -212,9 +213,10 @@ Orbit works on any host that gives you a subdomain and keeps a writable disk, e.
    recommended for anything public.
 3. **Discord redirect** — in the developer portal, add exactly:
    ```
-   https://orbit.example.com/api/auth/callback
+   https://orbit.example.com:15190/api/auth/callback
    ```
-   Keep `http://localhost:3000/api/auth/callback` too if you also develop locally.
+   `DASHBOARD_URL` and this URI must match character-for-character, including the port. Keep
+   `http://localhost:3000/api/auth/callback` too if you also develop locally.
 4. **Start** — `npm run build`, then `npm run start -w dashboard` (or the Docker image). Next reads
    `PORT` from the environment; do not hard-code the container port in the provider UI.
 5. **Shared storage** — the bot and dashboard must both mount the same persistent `DATA_DIR`. On a

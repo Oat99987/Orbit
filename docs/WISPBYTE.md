@@ -42,8 +42,9 @@ DISCORD_TOKEN=...
 DISCORD_CLIENT_ID=...
 DISCORD_CLIENT_SECRET=...
 SESSION_SECRET=...            # 32+ random characters
-DASHBOARD_URL=https://your-subdomain.example.com
-PORT=12345                    # the port from the panel's Address field
+# Exact public address, INCLUDING the port when the panel shows one.
+DASHBOARD_URL=https://orbit.wispbyte.org:15190
+PORT=15190                    # port the app listens on (see note below)
 DATA_DIR=./data
 NODE_ENV=production
 
@@ -55,7 +56,10 @@ DISCORD_DEBUG=0
 
 Rules for `DASHBOARD_URL`:
 
-- Use the exact public URL users open, **including scheme**.
+- Use the exact public URL users open, **including scheme and port**.
+- If the panel's address is `orbit.wispbyte.org:15190`, the value is
+  `https://orbit.wispbyte.org:15190` (or `http://…` if the host really serves
+  HTTP). Leaving the `:15190` off sends Discord to the wrong port.
 - No trailing slash.
 - It must not be `http://localhost:3000` on the host. Orbit now falls back to
   the request's public origin when it detects that mistake, but set it
@@ -63,27 +67,36 @@ Rules for `DASHBOARD_URL`:
 - If the public URL is HTTP, cookies cannot be `Secure`. Orbit follows the
   scheme; set `COOKIE_SECURE=false` only if auto-detection gets it wrong.
 
+The public port and the port the Node process listens on are not always the
+same. Use the panel's **public** address (with port) in `DASHBOARD_URL`, and
+set `PORT` to whatever the host injects for the process to listen on — often
+the same number, but check the startup log: `[host] starting dashboard on port
+<PORT>` must match the port the proxy forwards to.
+
 In **Discord Developer Portal → OAuth2 → Redirects**, add exactly:
 
 ```text
 <DASHBOARD_URL>/api/auth/callback
 ```
 
-One character off (trailing slash, `http` instead of `https`, different port)
-and Discord will not return to the dashboard.
+For example:
+
+```text
+https://orbit.wispbyte.org:15190/api/auth/callback
+```
+
+One character off (trailing slash, `http` instead of `https`, missing or wrong
+port) and Discord will not return to the dashboard.
 
 ## First deploy
 
 1. Push the repository to GitHub.
 2. In Wispbyte, create a Node.js server and connect or upload the repository.
 3. Add the environment variables above.
-4. Open the console and run the build once:
-
-   ```bash
-   npm ci
-   npm run build
-   ```
-
+4. The repository already contains the production build in `dashboard/.next`,
+   so the host does **not** need to run `npm run build` to start. Only rebuild
+   after you change dashboard source (do it locally if the host is short on
+   memory). A host that runs `npm install` on deploy is enough.
 5. Set the startup command/file to `scripts/start-host.mjs` (or
    `npm run start:host`).
 6. Start the server. You should see:
@@ -102,7 +115,7 @@ and Discord will not return to the dashboard.
 Open:
 
 ```text
-https://<your-subdomain>/api/health
+https://<your-subdomain>:<port>/api/health
 ```
 
 The JSON reports, without leaking secrets:
