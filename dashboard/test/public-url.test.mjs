@@ -13,16 +13,31 @@ function makeRequest(url, headers = {}) {
   };
 }
 
-test('upgrades a configured public HTTP origin for Discord OAuth', () => {
+test('preserves the configured public HTTPS origin without adding the app port', () => {
   const previous = process.env.DASHBOARD_URL;
-  process.env.DASHBOARD_URL = 'http://orbit.wispbyte.org';
+  process.env.DASHBOARD_URL = 'https://orbit.wispbyte.org';
+
+  try {
+    assert.equal(
+      resolvePublicBase(makeRequest('http://internal:3000')),
+      'https://orbit.wispbyte.org',
+    );
+  } finally {
+    if (previous === undefined) delete process.env.DASHBOARD_URL;
+    else process.env.DASHBOARD_URL = previous;
+  }
+});
+
+test('does not guess HTTPS on a public app port that is configured as HTTP', () => {
+  const previous = process.env.DASHBOARD_URL;
+  process.env.DASHBOARD_URL = 'http://orbit.wispbyte.org:15910';
   const originalWarn = console.warn;
   console.warn = () => {};
 
   try {
     assert.equal(
       resolvePublicBase(makeRequest('http://internal:3000')),
-      'https://orbit.wispbyte.org',
+      'http://orbit.wispbyte.org:15910',
     );
   } finally {
     console.warn = originalWarn;
@@ -31,22 +46,19 @@ test('upgrades a configured public HTTP origin for Discord OAuth', () => {
   }
 });
 
-test('upgrades a forwarded public HTTP origin when DASHBOARD_URL is unset', () => {
+test('uses the forwarded HTTPS origin when DASHBOARD_URL is unset', () => {
   const previous = process.env.DASHBOARD_URL;
   delete process.env.DASHBOARD_URL;
-  const originalWarn = console.warn;
-  console.warn = () => {};
 
   try {
     assert.equal(
       resolvePublicBase(makeRequest('http://internal:3000', {
         'x-forwarded-host': 'orbit.wispbyte.org',
-        'x-forwarded-proto': 'http',
+        'x-forwarded-proto': 'https',
       })),
       'https://orbit.wispbyte.org',
     );
   } finally {
-    console.warn = originalWarn;
     if (previous !== undefined) process.env.DASHBOARD_URL = previous;
   }
 });

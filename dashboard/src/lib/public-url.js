@@ -18,7 +18,7 @@ export function resolvePublicBase(request) {
   const origin = `${proto}://${host}`.replace(/\/+$/, '');
   const hostIsLocal = isLocalHostname(new URL(origin).hostname);
 
-  if (!configured) return requireHttpsForPublicOAuth(origin);
+  if (!configured) return warnAboutHttpOAuthOrigin(origin);
 
   let configuredIsLocal = false;
   try {
@@ -31,10 +31,10 @@ export function resolvePublicBase(request) {
       `[orbit] DASHBOARD_URL is ${configured} but this request arrived at ${origin}. `
       + `Using ${origin} for the OAuth redirect; set DASHBOARD_URL=${origin} in your environment to make this permanent.`,
     );
-    return requireHttpsForPublicOAuth(origin);
+    return warnAboutHttpOAuthOrigin(origin);
   }
 
-  return requireHttpsForPublicOAuth(configured);
+  return warnAboutHttpOAuthOrigin(configured);
 }
 
 function isLocalHostname(hostname) {
@@ -44,7 +44,7 @@ function isLocalHostname(hostname) {
     || normalized === '::1';
 }
 
-function requireHttpsForPublicOAuth(base) {
+function warnAboutHttpOAuthOrigin(base) {
   let url;
   try {
     url = new URL(base);
@@ -53,11 +53,9 @@ function requireHttpsForPublicOAuth(base) {
   }
   if (url.protocol === 'http:' && !isLocalHostname(url.hostname)) {
     console.warn(
-      `[orbit] OAuth redirect origin ${url.origin} uses HTTP. Discord requires HTTPS for public callbacks; `
-      + 'using HTTPS. Make sure the public dashboard URL supports HTTPS.',
+      `[orbit] OAuth redirect origin ${url.origin} uses HTTP. Set DASHBOARD_URL to the public HTTPS address; `
+      + 'do not assume the app port also supports HTTPS.',
     );
-    url.protocol = 'https:';
-    return url.toString().replace(/\/+$/, '');
   }
   return base;
 }

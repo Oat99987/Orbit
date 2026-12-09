@@ -42,9 +42,9 @@ DISCORD_TOKEN=...
 DISCORD_CLIENT_ID=...
 DISCORD_CLIENT_SECRET=...
 SESSION_SECRET=...            # 32+ random characters
-# Exact public address, INCLUDING the port when the panel shows one.
-DASHBOARD_URL=https://orbit.wispbyte.org:15190
-PORT=15190                    # port the app listens on (see note below)
+# Public HTTPS address users open (TLS terminates here).
+DASHBOARD_URL=https://orbit.wispbyte.org
+PORT=15910                    # port the app listens on (see note below)
 DATA_DIR=./data
 NODE_ENV=production
 
@@ -56,24 +56,26 @@ DISCORD_DEBUG=0
 
 Rules for `DASHBOARD_URL`:
 
-- Use the exact public URL users open, **including scheme and port**.
-- If the panel's address is `orbit.wispbyte.org:15190`, the value is
-  `https://orbit.wispbyte.org:15190`. Discord requires HTTPS for public OAuth
-  callback URLs. Leaving the `:15190` off sends Discord to the wrong port.
+- Use the public HTTPS URL users open. Discord requires HTTPS for public OAuth
+  callback URLs.
+- The provider's app port (for example `:15910`) is not necessarily the public
+  HTTPS port. If TLS terminates at `https://orbit.wispbyte.org` on port 443 and
+  the app listens on HTTP port `15910`, set `DASHBOARD_URL=https://orbit.wispbyte.org`
+  and `PORT=15910`. Do not append the app port to the OAuth URL unless the
+  provider also serves HTTPS on that port.
 - No trailing slash.
-- It must not be `http://localhost:3000` on the host. Orbit now falls back to
+- It must not be `http://localhost:3000` on the host. Orbit falls back to
   the request's public origin when it detects that mistake, but set it
   correctly anyway.
-- Public HTTP origins are upgraded to HTTPS for Discord OAuth. Ensure the
-  public dashboard address supports HTTPS; localhost remains HTTP for local
-  development. `COOKIE_SECURE` can explicitly override cookie security when
-  required.
+- Public HTTP origins are not automatically upgraded because the app port may
+  not serve TLS. Configure the external HTTPS origin explicitly; localhost
+  remains HTTP for local development. `COOKIE_SECURE` can override cookie
+  security when required.
 
-The public port and the port the Node process listens on are not always the
-same. Use the panel's **public** address (with port) in `DASHBOARD_URL`, and
-set `PORT` to whatever the host injects for the process to listen on — often
-the same number, but check the startup log: `[host] starting dashboard on port
-<PORT>` must match the port the proxy forwards to.
+The public HTTPS address and the port the Node process listens on can differ.
+Use the browser-facing HTTPS origin in `DASHBOARD_URL`; set `PORT` to the port
+the host forwards traffic to. Check the startup log:
+`[host] starting dashboard on port <PORT>`.
 
 In **Discord Developer Portal → OAuth2 → Redirects**, add exactly:
 
@@ -84,11 +86,12 @@ In **Discord Developer Portal → OAuth2 → Redirects**, add exactly:
 For example:
 
 ```text
-https://orbit.wispbyte.org:15190/api/auth/callback
+https://orbit.wispbyte.org/api/auth/callback
 ```
 
-One character off (trailing slash, `http` instead of `https`, missing or wrong
-port) and Discord will not return to the dashboard.
+The URI must exactly match the `redirect_uri` printed by the login route. Use
+the port only if the browser-facing HTTPS endpoint itself requires it; do not
+copy an HTTP backend port into the OAuth URI.
 
 ## First deploy
 

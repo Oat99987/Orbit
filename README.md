@@ -201,15 +201,16 @@ Orbit works on any host that gives you a subdomain and keeps a writable disk, e.
    own VPS, terminate TLS with Caddy or Nginx in front of the dashboard container.
 2. **Environment** — on the dashboard service set:
    ```ini
-   # Include the port if your provider shows one in the public address.
-   DASHBOARD_URL=https://orbit.example.com:15190
+   # Public HTTPS origin (the provider may terminate TLS before the app port).
+   DASHBOARD_URL=https://orbit.example.com
    NODE_ENV=production
    SESSION_SECRET=<the same long random string>
    PORT=<the port your provider assigns>   # defaults to 3000
    ```
-   Public HTTP origins are upgraded to HTTPS for Discord OAuth; Discord requires HTTPS for public
-   callback URLs. Orbit marks the session cookie `Secure` automatically for public deployments.
-   Set `COOKIE_SECURE=true|false` only to override that behavior.
+   Discord requires HTTPS for public callback URLs. Use the externally reachable HTTPS origin for
+   `DASHBOARD_URL`; include a port only if HTTPS is actually served on that port. `PORT` is the
+   app's listen port and may differ. Orbit marks the session cookie `Secure` automatically for
+   public deployments. Set `COOKIE_SECURE=true|false` only to override that behavior.
 3. **Discord redirect** — in the developer portal, add exactly:
    ```
    https://orbit.example.com:15190/api/auth/callback
