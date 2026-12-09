@@ -29,6 +29,7 @@ import automations from './automations.js';
 import prefixCommands from './prefixCommands.js';
 import customCommands from './customCommands.js';
 import embeds from './embeds.js';
+import embedStudio from './embedStudio.js';
 import sticky from './sticky.js';
 import tags from './tags.js';
 import reminders from './reminders.js';
@@ -83,6 +84,7 @@ export const modules = [
   prefixCommands,
   customCommands,
   embeds,
+  embedStudio,
   sticky,
   tags,
   reminders,

@@ -67,6 +67,7 @@ export function defaultGuild(guildId) {
       automations: [],
       customCommands: [],
       embedTemplates: [],
+      embedStudioTemplates: [],
       sticky: {},
       tags: {},
       reminders: [],

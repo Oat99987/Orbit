@@ -519,6 +519,20 @@ export const FEATURES = [
     ],
   },
   {
+    key: 'embedStudio',
+    name: 'Embed Studio',
+    category: 'automation',
+    icon: '🧩',
+    description: 'A Discohook-style studio: compose multi-embed messages, import and export JSON, save templates and send or edit them from the dashboard.',
+    defaultEnabled: true,
+    commands: ['embedstudio'],
+    settings: [
+      C('defaultChannelId', 'Default send channel'),
+      COLOR('defaultColor', 'Default accent colour', '#22D3EE'),
+      B('ephemeralPreview', 'Keep slash previews private', false),
+    ],
+  },
+  {
     key: 'sticky',
     name: 'Sticky Messages',
     category: 'automation',

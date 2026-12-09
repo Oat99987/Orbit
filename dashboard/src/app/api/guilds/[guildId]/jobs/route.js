@@ -1,13 +1,15 @@
 import { NextResponse } from 'next/server';
 import { requireApiGuild, badRequest, serverError } from '@/lib/api.js';
 import { getStore } from '@/lib/store.js';
+import { sanitizeStudioPayload } from '@/lib/embed-studio.js';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const ALLOWED_JOBS = new Set(['send_embed', 'backup_create', 'restore_backup']);
+const ALLOWED_JOBS = new Set(['send_embed', 'send_embed_studio', 'backup_create', 'restore_backup']);
 const JOB_FEATURE = {
   send_embed: 'embeds',
+  send_embed_studio: 'embedStudio',
   backup_create: 'backups',
   restore_backup: 'backups',
 };
@@ -64,6 +66,17 @@ export async function POST(request, context) {
       return badRequest('Add a title, description or at least one field.');
     }
     payload = { channelId, embed };
+  } else if (type === 'send_embed_studio') {
+    const channelId = String(body.payload?.channelId || '');
+    if (!/^\d{5,25}$/.test(channelId)) return badRequest('Choose a valid channel.');
+    const messageIdRaw = String(body.payload?.messageId || '');
+    const messageId = messageIdRaw ? messageIdRaw : undefined;
+    if (messageId && !/^\d{5,25}$/.test(messageId)) return badRequest('That message ID is not valid.');
+    const { content, embeds } = sanitizeStudioPayload(body.payload);
+    if (!content && !embeds.length) {
+      return badRequest('Add message content or at least one embed.');
+    }
+    payload = { channelId, content, embeds, messageId };
   } else if (type === 'backup_create') {
     payload = { kind: 'manual', createdBy: auth.viewer.user.id };
   } else if (type === 'restore_backup') {

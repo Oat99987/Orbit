@@ -77,6 +77,7 @@ export default async function FeaturePage({ params }) {
           channels={channels}
           backups={record.data.backups || []}
           settings={record.settings[definition.key] || {}}
+          embedTemplates={record.data.embedStudioTemplates || []}
           enabled={record.features[definition.key] !== false}
         />
       </div>

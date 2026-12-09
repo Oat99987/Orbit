@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { EmbedPreview } from '@/components/previews.jsx';
+import EmbedStudio from '@/components/EmbedStudio.jsx';
 import { useToast } from '@/components/ToastProvider.jsx';
 import { formatDateTime } from '@/lib/format.js';
 import { IconBolt, IconClock, IconInfo, IconPalette, IconRefresh, IconSpark } from '@/components/Icons.jsx';
@@ -277,19 +278,29 @@ function BackupTools({ guildId, backups }) {
   );
 }
 
-export function FeatureTools({ featureKey, guildId, channels = [], backups = [], settings = {}, enabled = true }) {
-  const tools = featureKey === 'embeds'
+export function FeatureTools({ featureKey, guildId, channels = [], backups = [], settings = {}, embedTemplates = [], enabled = true }) {
+  const tools = featureKey === 'embedStudio'
     ? (
-      <EmbedComposer
+      <EmbedStudio
         guildId={guildId}
         channels={channels}
         defaultChannelId={settings.defaultChannelId}
         defaultColor={settings.defaultColor}
+        initialTemplates={embedTemplates}
       />
     )
-    : featureKey === 'backups'
-      ? <BackupTools guildId={guildId} backups={backups} />
-      : null;
+    : featureKey === 'embeds'
+      ? (
+        <EmbedComposer
+          guildId={guildId}
+          channels={channels}
+          defaultChannelId={settings.defaultChannelId}
+          defaultColor={settings.defaultColor}
+        />
+      )
+      : featureKey === 'backups'
+        ? <BackupTools guildId={guildId} backups={backups} />
+        : null;
 
   if (!tools) return null;
 

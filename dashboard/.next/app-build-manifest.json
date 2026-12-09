@@ -5,7 +5,7 @@
       "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
       "static/chunks/131-ed4ca8438184ba17.js",
       "static/chunks/main-app-cadba484dc4daffb.js",
-      "static/chunks/app/_not-found/page-36f9d40dc178badd.js"
+      "static/chunks/app/_not-found/page-a80ab9781c9b5b8a.js"
     ],
     "/not-found": [
       "static/chunks/webpack-6a88c433a04965e3.js",
@@ -20,7 +20,7 @@
       "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
       "static/chunks/131-ed4ca8438184ba17.js",
       "static/chunks/main-app-cadba484dc4daffb.js",
-      "static/css/dd0cfd1be88aeb62.css",
+      "static/css/c7c16ee3b5a45a12.css",
       "static/chunks/app/layout-3fb11614a7d7cf99.js"
     ],
     "/error": [
@@ -36,84 +36,84 @@
       "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
       "static/chunks/131-ed4ca8438184ba17.js",
       "static/chunks/main-app-cadba484dc4daffb.js",
-      "static/chunks/app/api/auth/logout/route-36f9d40dc178badd.js"
-    ],
-    "/api/guilds/[guildId]/export/route": [
-      "static/chunks/webpack-6a88c433a04965e3.js",
-      "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
-      "static/chunks/131-ed4ca8438184ba17.js",
-      "static/chunks/main-app-cadba484dc4daffb.js",
-      "static/chunks/app/api/guilds/[guildId]/export/route-36f9d40dc178badd.js"
-    ],
-    "/api/auth/callback/route": [
-      "static/chunks/webpack-6a88c433a04965e3.js",
-      "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
-      "static/chunks/131-ed4ca8438184ba17.js",
-      "static/chunks/main-app-cadba484dc4daffb.js",
-      "static/chunks/app/api/auth/callback/route-36f9d40dc178badd.js"
-    ],
-    "/api/auth/login/route": [
-      "static/chunks/webpack-6a88c433a04965e3.js",
-      "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
-      "static/chunks/131-ed4ca8438184ba17.js",
-      "static/chunks/main-app-cadba484dc4daffb.js",
-      "static/chunks/app/api/auth/login/route-36f9d40dc178badd.js"
-    ],
-    "/api/guilds/[guildId]/permissions/route": [
-      "static/chunks/webpack-6a88c433a04965e3.js",
-      "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
-      "static/chunks/131-ed4ca8438184ba17.js",
-      "static/chunks/main-app-cadba484dc4daffb.js",
-      "static/chunks/app/api/guilds/[guildId]/permissions/route-36f9d40dc178badd.js"
+      "static/chunks/app/api/auth/logout/route-a80ab9781c9b5b8a.js"
     ],
     "/api/guilds/[guildId]/features/[feature]/route": [
       "static/chunks/webpack-6a88c433a04965e3.js",
       "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
       "static/chunks/131-ed4ca8438184ba17.js",
       "static/chunks/main-app-cadba484dc4daffb.js",
-      "static/chunks/app/api/guilds/[guildId]/features/[feature]/route-36f9d40dc178badd.js"
+      "static/chunks/app/api/guilds/[guildId]/features/[feature]/route-a80ab9781c9b5b8a.js"
     ],
-    "/api/guilds/[guildId]/users/[userId]/route": [
+    "/api/guilds/[guildId]/embed-templates/route": [
       "static/chunks/webpack-6a88c433a04965e3.js",
       "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
       "static/chunks/131-ed4ca8438184ba17.js",
       "static/chunks/main-app-cadba484dc4daffb.js",
-      "static/chunks/app/api/guilds/[guildId]/users/[userId]/route-36f9d40dc178badd.js"
+      "static/chunks/app/api/guilds/[guildId]/embed-templates/route-a80ab9781c9b5b8a.js"
     ],
     "/api/guilds/[guildId]/route": [
       "static/chunks/webpack-6a88c433a04965e3.js",
       "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
       "static/chunks/131-ed4ca8438184ba17.js",
       "static/chunks/main-app-cadba484dc4daffb.js",
-      "static/chunks/app/api/guilds/[guildId]/route-36f9d40dc178badd.js"
+      "static/chunks/app/api/guilds/[guildId]/route-a80ab9781c9b5b8a.js"
+    ],
+    "/api/auth/login/route": [
+      "static/chunks/webpack-6a88c433a04965e3.js",
+      "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
+      "static/chunks/131-ed4ca8438184ba17.js",
+      "static/chunks/main-app-cadba484dc4daffb.js",
+      "static/chunks/app/api/auth/login/route-a80ab9781c9b5b8a.js"
+    ],
+    "/api/guilds/[guildId]/permissions/route": [
+      "static/chunks/webpack-6a88c433a04965e3.js",
+      "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
+      "static/chunks/131-ed4ca8438184ba17.js",
+      "static/chunks/main-app-cadba484dc4daffb.js",
+      "static/chunks/app/api/guilds/[guildId]/permissions/route-a80ab9781c9b5b8a.js"
     ],
     "/api/guilds/[guildId]/jobs/route": [
       "static/chunks/webpack-6a88c433a04965e3.js",
       "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
       "static/chunks/131-ed4ca8438184ba17.js",
       "static/chunks/main-app-cadba484dc4daffb.js",
-      "static/chunks/app/api/guilds/[guildId]/jobs/route-36f9d40dc178badd.js"
+      "static/chunks/app/api/guilds/[guildId]/jobs/route-a80ab9781c9b5b8a.js"
+    ],
+    "/api/auth/callback/route": [
+      "static/chunks/webpack-6a88c433a04965e3.js",
+      "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
+      "static/chunks/131-ed4ca8438184ba17.js",
+      "static/chunks/main-app-cadba484dc4daffb.js",
+      "static/chunks/app/api/auth/callback/route-a80ab9781c9b5b8a.js"
+    ],
+    "/api/guilds/[guildId]/export/route": [
+      "static/chunks/webpack-6a88c433a04965e3.js",
+      "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
+      "static/chunks/131-ed4ca8438184ba17.js",
+      "static/chunks/main-app-cadba484dc4daffb.js",
+      "static/chunks/app/api/guilds/[guildId]/export/route-a80ab9781c9b5b8a.js"
+    ],
+    "/api/guilds/[guildId]/users/[userId]/route": [
+      "static/chunks/webpack-6a88c433a04965e3.js",
+      "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
+      "static/chunks/131-ed4ca8438184ba17.js",
+      "static/chunks/main-app-cadba484dc4daffb.js",
+      "static/chunks/app/api/guilds/[guildId]/users/[userId]/route-a80ab9781c9b5b8a.js"
     ],
     "/api/health/route": [
       "static/chunks/webpack-6a88c433a04965e3.js",
       "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
       "static/chunks/131-ed4ca8438184ba17.js",
       "static/chunks/main-app-cadba484dc4daffb.js",
-      "static/chunks/app/api/health/route-36f9d40dc178badd.js"
+      "static/chunks/app/api/health/route-a80ab9781c9b5b8a.js"
     ],
     "/page": [
       "static/chunks/webpack-6a88c433a04965e3.js",
       "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
       "static/chunks/131-ed4ca8438184ba17.js",
       "static/chunks/main-app-cadba484dc4daffb.js",
-      "static/chunks/app/page-36f9d40dc178badd.js"
-    ],
-    "/login/page": [
-      "static/chunks/webpack-6a88c433a04965e3.js",
-      "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
-      "static/chunks/131-ed4ca8438184ba17.js",
-      "static/chunks/main-app-cadba484dc4daffb.js",
-      "static/chunks/app/login/page-36f9d40dc178badd.js"
+      "static/chunks/app/page-a80ab9781c9b5b8a.js"
     ],
     "/servers/page": [
       "static/chunks/webpack-6a88c433a04965e3.js",
@@ -122,6 +122,13 @@
       "static/chunks/main-app-cadba484dc4daffb.js",
       "static/chunks/197-f7c33a0114fc3db3.js",
       "static/chunks/app/servers/page-96cfa8a230cd47b2.js"
+    ],
+    "/login/page": [
+      "static/chunks/webpack-6a88c433a04965e3.js",
+      "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
+      "static/chunks/131-ed4ca8438184ba17.js",
+      "static/chunks/main-app-cadba484dc4daffb.js",
+      "static/chunks/app/login/page-a80ab9781c9b5b8a.js"
     ],
     "/dashboard/[guildId]/layout": [
       "static/chunks/webpack-6a88c433a04965e3.js",
@@ -136,30 +143,7 @@
       "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
       "static/chunks/131-ed4ca8438184ba17.js",
       "static/chunks/main-app-cadba484dc4daffb.js",
-      "static/chunks/app/dashboard/[guildId]/loading-36f9d40dc178badd.js"
-    ],
-    "/dashboard/[guildId]/f/[feature]/page": [
-      "static/chunks/webpack-6a88c433a04965e3.js",
-      "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
-      "static/chunks/131-ed4ca8438184ba17.js",
-      "static/chunks/main-app-cadba484dc4daffb.js",
-      "static/chunks/197-f7c33a0114fc3db3.js",
-      "static/chunks/app/dashboard/[guildId]/f/[feature]/page-3636c47c5c33fe6e.js"
-    ],
-    "/dashboard/[guildId]/data/page": [
-      "static/chunks/webpack-6a88c433a04965e3.js",
-      "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
-      "static/chunks/131-ed4ca8438184ba17.js",
-      "static/chunks/main-app-cadba484dc4daffb.js",
-      "static/chunks/app/dashboard/[guildId]/data/page-8b9db84bc6f8fb88.js"
-    ],
-    "/dashboard/[guildId]/commands/page": [
-      "static/chunks/webpack-6a88c433a04965e3.js",
-      "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
-      "static/chunks/131-ed4ca8438184ba17.js",
-      "static/chunks/main-app-cadba484dc4daffb.js",
-      "static/chunks/197-f7c33a0114fc3db3.js",
-      "static/chunks/app/dashboard/[guildId]/commands/page-edc59470d5b1376b.js"
+      "static/chunks/app/dashboard/[guildId]/loading-a80ab9781c9b5b8a.js"
     ],
     "/dashboard/[guildId]/page": [
       "static/chunks/webpack-6a88c433a04965e3.js",
@@ -175,6 +159,29 @@
       "static/chunks/131-ed4ca8438184ba17.js",
       "static/chunks/main-app-cadba484dc4daffb.js",
       "static/chunks/app/dashboard/[guildId]/access/page-6c3862fb2da7b9b3.js"
+    ],
+    "/dashboard/[guildId]/commands/page": [
+      "static/chunks/webpack-6a88c433a04965e3.js",
+      "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
+      "static/chunks/131-ed4ca8438184ba17.js",
+      "static/chunks/main-app-cadba484dc4daffb.js",
+      "static/chunks/197-f7c33a0114fc3db3.js",
+      "static/chunks/app/dashboard/[guildId]/commands/page-edc59470d5b1376b.js"
+    ],
+    "/dashboard/[guildId]/f/[feature]/page": [
+      "static/chunks/webpack-6a88c433a04965e3.js",
+      "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
+      "static/chunks/131-ed4ca8438184ba17.js",
+      "static/chunks/main-app-cadba484dc4daffb.js",
+      "static/chunks/197-f7c33a0114fc3db3.js",
+      "static/chunks/app/dashboard/[guildId]/f/[feature]/page-fd551b4569e08a12.js"
+    ],
+    "/dashboard/[guildId]/data/page": [
+      "static/chunks/webpack-6a88c433a04965e3.js",
+      "static/chunks/c7879cf7-b5ab1053c1d9a2e7.js",
+      "static/chunks/131-ed4ca8438184ba17.js",
+      "static/chunks/main-app-cadba484dc4daffb.js",
+      "static/chunks/app/dashboard/[guildId]/data/page-8b9db84bc6f8fb88.js"
     ],
     "/dashboard/[guildId]/stats/page": [
       "static/chunks/webpack-6a88c433a04965e3.js",
