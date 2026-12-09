@@ -16,22 +16,48 @@ export function resolvePublicBase(request) {
   const proto = request.headers.get('x-forwarded-proto')
     || url.protocol.replace(':', '');
   const origin = `${proto}://${host}`.replace(/\/+$/, '');
-  const hostname = host.split(':')[0].toLowerCase();
-  const hostIsLocal = hostname === 'localhost'
-    || hostname === '127.0.0.1'
-    || hostname === '::1'
-    || hostname === '[::1]';
+  const hostIsLocal = isLocalHostname(new URL(origin).hostname);
 
-  if (!configured) return origin;
+  if (!configured) return requireHttpsForPublicOAuth(origin);
 
-  const configuredIsLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(configured);
+  let configuredIsLocal = false;
+  try {
+    configuredIsLocal = isLocalHostname(new URL(configured).hostname);
+  } catch {
+    // Keep invalid configuration visible to the login route's URL validation.
+  }
   if (configuredIsLocal && !hostIsLocal) {
     console.warn(
       `[orbit] DASHBOARD_URL is ${configured} but this request arrived at ${origin}. `
       + `Using ${origin} for the OAuth redirect; set DASHBOARD_URL=${origin} in your environment to make this permanent.`,
     );
-    return origin;
+    return requireHttpsForPublicOAuth(origin);
   }
 
-  return configured;
+  return requireHttpsForPublicOAuth(configured);
+}
+
+function isLocalHostname(hostname) {
+  const normalized = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  return normalized === 'localhost'
+    || normalized === '127.0.0.1'
+    || normalized === '::1';
+}
+
+function requireHttpsForPublicOAuth(base) {
+  let url;
+  try {
+    url = new URL(base);
+  } catch {
+    return base;
+  }
+  if (url.protocol === 'http:' && !isLocalHostname(url.hostname)) {
+    console.warn(
+      `[orbit] OAuth redirect origin ${url.origin} uses HTTP. Discord requires HTTPS for public callbacks; `
+      + 'using HTTPS. Make sure the public dashboard URL supports HTTPS.',
+    );
+    url.protocol = 'https:';
+    return url.toString().replace(/\/+$/, '');
+  }
+  return base;
 }

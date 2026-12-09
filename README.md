@@ -207,10 +207,9 @@ Orbit works on any host that gives you a subdomain and keeps a writable disk, e.
    SESSION_SECRET=<the same long random string>
    PORT=<the port your provider assigns>   # defaults to 3000
    ```
-   Orbit marks the session cookie `Secure` automatically when `DASHBOARD_URL` starts with `https://`
-   and leaves it off for `http://` origins, so logins still work on hosts that only expose a plain
-   HTTP port. Set `COOKIE_SECURE=true|false` to override the guess. HTTPS is still strongly
-   recommended for anything public.
+   Public HTTP origins are upgraded to HTTPS for Discord OAuth; Discord requires HTTPS for public
+   callback URLs. Orbit marks the session cookie `Secure` automatically for public deployments.
+   Set `COOKIE_SECURE=true|false` only to override that behavior.
 3. **Discord redirect** — in the developer portal, add exactly:
    ```
    https://orbit.example.com:15190/api/auth/callback

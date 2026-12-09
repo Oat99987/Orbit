@@ -58,14 +58,16 @@ Rules for `DASHBOARD_URL`:
 
 - Use the exact public URL users open, **including scheme and port**.
 - If the panel's address is `orbit.wispbyte.org:15190`, the value is
-  `https://orbit.wispbyte.org:15190` (or `http://…` if the host really serves
-  HTTP). Leaving the `:15190` off sends Discord to the wrong port.
+  `https://orbit.wispbyte.org:15190`. Discord requires HTTPS for public OAuth
+  callback URLs. Leaving the `:15190` off sends Discord to the wrong port.
 - No trailing slash.
 - It must not be `http://localhost:3000` on the host. Orbit now falls back to
   the request's public origin when it detects that mistake, but set it
   correctly anyway.
-- If the public URL is HTTP, cookies cannot be `Secure`. Orbit follows the
-  scheme; set `COOKIE_SECURE=false` only if auto-detection gets it wrong.
+- Public HTTP origins are upgraded to HTTPS for Discord OAuth. Ensure the
+  public dashboard address supports HTTPS; localhost remains HTTP for local
+  development. `COOKIE_SECURE` can explicitly override cookie security when
+  required.
 
 The public port and the port the Node process listens on are not always the
 same. Use the panel's **public** address (with port) in `DASHBOARD_URL`, and
