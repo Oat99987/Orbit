@@ -206,8 +206,10 @@ Orbit works on any host that gives you a subdomain and keeps a writable disk, e.
    SESSION_SECRET=<the same long random string>
    PORT=<the port your provider assigns>   # defaults to 3000
    ```
-   In production the session cookie is automatically `Secure`, so **HTTPS is required** (plain HTTP
-   logins will not persist).
+   Orbit marks the session cookie `Secure` automatically when `DASHBOARD_URL` starts with `https://`
+   and leaves it off for `http://` origins, so logins still work on hosts that only expose a plain
+   HTTP port. Set `COOKIE_SECURE=true|false` to override the guess. HTTPS is still strongly
+   recommended for anything public.
 3. **Discord redirect** — in the developer portal, add exactly:
    ```
    https://orbit.example.com/api/auth/callback
@@ -222,6 +224,11 @@ Orbit works on any host that gives you a subdomain and keeps a writable disk, e.
 
 There is no cookie-domain configuration to worry about: the session cookie is host-only, so it works
 on any subdomain out of the box. Only `DASHBOARD_URL` and the Discord redirect URI need to match.
+
+If sign-in hangs or times out on a host, open `/api/health` on the public URL. It reports whether the
+container can reach Discord, whether `DASHBOARD_URL` looks right, and whether the shared data folder
+is writable, without exposing secrets. See [`docs/WISPBYTE.md`](docs/WISPBYTE.md) for a step-by-step
+single-container setup (bot + dashboard together via `npm run start:host`) and an OAuth log decoder.
 
 
 ## Tests and checks

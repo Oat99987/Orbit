@@ -1,11 +1,14 @@
 {
   "version": 1,
   "functions": {
+    "/api/auth/login": {},
     "/api/guilds/[guildId]/export": {},
+    "/api/auth/callback": {},
     "/api/guilds/[guildId]/jobs": {},
     "/api/guilds/[guildId]/features/[feature]": {},
     "/api/guilds/[guildId]": {},
     "/api/guilds/[guildId]/permissions": {},
+    "/api/health": {},
     "/api/guilds/[guildId]/users/[userId]": {}
   }
 }

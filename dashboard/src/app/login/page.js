@@ -7,9 +7,10 @@ import { IconArrowRight, IconBolt, IconLock, IconSpark } from '@/components/Icon
 export const metadata = { title: 'Sign in' };
 
 const ERRORS = {
-  config: 'OAuth is not configured yet. Add DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET and DISCORD_TOKEN to your .env file, then restart the dashboard.',
-  state: 'Your sign-in link expired. Please try again.',
+  config: 'OAuth is not configured yet. Add DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET and DISCORD_TOKEN to the server environment (or .env), then restart the dashboard.',
+  state: 'Your sign-in link expired. Please try again. If this repeats, check that DASHBOARD_URL matches the public URL exactly and that cookies are not blocked.',
   oauth: 'Discord could not complete the sign-in. Please try again in a moment.',
+  timeout: 'Discord did not answer in time. The host may be blocking outbound HTTPS or the server may be under heavy load. Open /api/health for diagnostics.',
   'missing-code': 'Discord did not return an authorization code. Please try again.',
   access_denied: 'You cancelled the Discord authorization request.',
 };

@@ -1,4 +1,7 @@
+import { lookup } from 'node:dns/promises';
+
 const API = 'https://discord.com/api/v10';
+const DEFAULT_TIMEOUT_MS = Math.max(1000, Number(process.env.DISCORD_REQUEST_TIMEOUT_MS) || 12_000);
 
 const cache = (globalThis.__orbitDiscordCache ||= new Map());
 
@@ -30,18 +33,38 @@ export function oauthConfigured() {
   );
 }
 
-async function discordFetch(pathname, { token, bot = false, method = 'GET', body } = {}) {
+async function discordFetch(pathname, { token, bot = false, method = 'GET', body, timeout = DEFAULT_TIMEOUT_MS } = {}) {
   const headers = { 'User-Agent': 'OrbitDashboard/1.0' };
   if (bot) headers.Authorization = `Bot ${process.env.DISCORD_TOKEN}`;
   else if (token) headers.Authorization = `Bearer ${token}`;
   if (body) headers['Content-Type'] = 'application/x-www-form-urlencoded';
 
-  const res = await fetch(`${API}${pathname}`, {
-    method,
-    headers,
-    body,
-    cache: 'no-store',
-  });
+  const started = Date.now();
+  let res;
+  try {
+    res = await fetch(`${API}${pathname}`, {
+      method,
+      headers,
+      body,
+      cache: 'no-store',
+      signal: AbortSignal.timeout(timeout),
+    });
+  } catch (error) {
+    const ms = Date.now() - started;
+    if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
+      const timeoutError = new Error(`Discord API ${method} ${pathname} timed out after ${ms}ms`);
+      timeoutError.code = 'timeout';
+      throw timeoutError;
+    }
+    const networkError = new Error(`Could not reach Discord API (${method} ${pathname}) after ${ms}ms: ${error?.message || error}`);
+    networkError.code = 'network';
+    throw networkError;
+  }
+
+  const ms = Date.now() - started;
+  if (process.env.DISCORD_DEBUG === '1' || ms > 4000) {
+    console.log(`[orbit] discord ${method} ${pathname} → ${res.status} in ${ms}ms`);
+  }
 
   if (!res.ok) {
     const text = await res.text().catch(() => '');
@@ -51,6 +74,43 @@ async function discordFetch(pathname, { token, bot = false, method = 'GET', body
   }
   if (res.status === 204) return null;
   return res.json();
+}
+
+/**
+ * Lightweight reachability test used by /api/health. DNS and HTTPS are
+ * measured separately because container networks often break one but not the
+ * other, and that difference is what makes an OAuth callback hang.
+ */
+export async function probeDiscord({ timeout = 8000 } = {}) {
+  let dns;
+  const dnsStarted = Date.now();
+  try {
+    const addresses = await Promise.race([
+      lookup('discord.com', { all: true }),
+      new Promise((_, reject) => setTimeout(() => reject(new Error(`DNS lookup timed out after ${timeout}ms`)), timeout)),
+    ]);
+    dns = { ok: true, ms: Date.now() - dnsStarted, addresses: addresses.map((entry) => entry.address) };
+  } catch (error) {
+    dns = { ok: false, ms: Date.now() - dnsStarted, error: error?.message || String(error) };
+  }
+
+  const apiStarted = Date.now();
+  try {
+    const res = await fetch(`${API}/gateway`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(timeout),
+    });
+    return { dns, api: { ok: res.ok, status: res.status, ms: Date.now() - apiStarted } };
+  } catch (error) {
+    return {
+      dns,
+      api: {
+        ok: false,
+        ms: Date.now() - apiStarted,
+        error: error?.name === 'TimeoutError' ? `timed out after ${timeout}ms` : error?.message || String(error),
+      },
+    };
+  }
 }
 
 // ── OAuth2 ──────────────────────────────────────────────────────────────

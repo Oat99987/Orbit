@@ -3,13 +3,22 @@ import { getSession } from '@/lib/session.js';
 import { exchangeCode, fetchOAuthUser, fetchOAuthGuilds } from '@/lib/discord.js';
 import { getStore } from '@/lib/store.js';
 import { hasManagePermission } from '@/lib/auth.js';
+import { resolvePublicBase } from '@/lib/public-url.js';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
   const url = new URL(request.url);
-  const base = (process.env.DASHBOARD_URL || url.origin).replace(/\/+$/, '');
+  const base = resolvePublicBase(request);
+  const started = Date.now();
+  const stage = (name) => console.log(`[orbit] oauth callback: ${name} (+${Date.now() - started}ms)`);
+
+  stage('start');
 
   const oauthError = url.searchParams.get('error');
   if (oauthError) {
+    console.log(`[orbit] oauth callback: Discord returned error=${oauthError}`);
     return NextResponse.redirect(new URL(`/login?error=${encodeURIComponent(oauthError)}`, base));
   }
 
@@ -19,16 +28,21 @@ export async function GET(request) {
 
   const session = await getSession();
   if (!state || state !== session.oauthState) {
+    console.warn('[orbit] oauth callback: state did not match the session cookie. The cookie was probably not stored, or the login link expired.');
     return NextResponse.redirect(new URL('/login?error=state', base));
   }
 
   try {
     const redirectUri = session.oauthRedirect || `${base}/api/auth/callback`;
+    stage('exchanging code');
     const token = await exchangeCode({ code, redirectUri });
+    stage('code exchanged');
+
     const [user, guilds] = await Promise.all([
       fetchOAuthUser(token.access_token),
       fetchOAuthGuilds(token.access_token),
     ]);
+    stage(`profile loaded (${guilds?.length || 0} guilds)`);
 
     session.user = {
       id: user.id,
@@ -51,8 +65,19 @@ export async function GET(request) {
     // dashboard is opened.
     const visible = mappedGuilds.filter(hasManagePermission);
     const seen = new Set(visible.map((guild) => guild.id));
-    try {
-      const store = await getStore();
+    // Opening the shared store must never hold the OAuth callback hostage on a
+    // slow or busy host. Guilds the user can manage directly are already in
+    // `visible`; admin-role guilds are a best-effort addition.
+    const storePromise = getStore().catch((error) => {
+      console.error('[orbit] oauth callback: could not open the local store', error);
+      return null;
+    });
+    const store = await Promise.race([
+      storePromise,
+      new Promise((resolve) => setTimeout(() => resolve(null), 2500).unref?.()),
+    ]);
+    if (store) {
+      stage('local store opened');
       for (const candidate of mappedGuilds) {
         if (seen.has(candidate.id)) continue;
         if (!store.exists(candidate.id)) continue;
@@ -68,19 +93,26 @@ export async function GET(request) {
           seen.add(candidate.id);
         }
       }
-    } catch (error) {
-      console.error('[orbit] could not inspect Orbit admin roles for the session', error);
+    } else {
+      stage('local store skipped (slow or unavailable)');
     }
 
     session.guilds = visible;
     session.loggedInAt = Date.now();
     delete session.oauthState;
     delete session.oauthRedirect;
+    const cookieBytes = JSON.stringify(session).length;
+    if (cookieBytes > 3500) {
+      console.warn(`[orbit] oauth callback: session payload is ${cookieBytes} bytes; browsers may reject cookies over ~4096 bytes.`);
+    }
     await session.save();
+    stage(`session saved (${visible.length} manageable guilds)`);
 
     return NextResponse.redirect(new URL('/servers', base));
   } catch (error) {
-    console.error('[orbit] OAuth callback failed', error);
-    return NextResponse.redirect(new URL('/login?error=oauth', base));
+    const ms = Date.now() - started;
+    console.error(`[orbit] oauth callback failed after ${ms}ms:`, error);
+    const reason = error?.code === 'timeout' ? 'timeout' : 'oauth';
+    return NextResponse.redirect(new URL(`/login?error=${reason}`, base));
   }
 }
