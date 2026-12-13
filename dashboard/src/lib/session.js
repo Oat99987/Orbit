@@ -1,6 +1,11 @@
 import './env.js';
 import { getIronSession } from 'iron-session';
 import { cookies } from 'next/headers';
+import {
+  createServerSession,
+  deleteServerSession,
+  readServerSession,
+} from './session-store.js';
 
 const DEV_SECRET = 'orbit-development-session-secret-please-replace-me-0001';
 
@@ -42,7 +47,64 @@ export async function getSession() {
   return getIronSession(cookieStore, sessionOptions);
 }
 
-export async function getSessionUser() {
+/**
+ * Resolve the signed-in viewer from the small cookie + the server-side session
+ * record. Legacy cookies that still inline `user`/`guilds` are accepted so an
+ * existing sign-in survives the upgrade.
+ */
+export async function getSessionData() {
   const session = await getSession();
-  return session.user || null;
+  if (session.sid) {
+    const record = readServerSession(session.sid);
+    if (record) {
+      return {
+        user: record.user,
+        guilds: record.guilds || [],
+        loggedInAt: record.loggedInAt || null,
+        sid: session.sid,
+        session,
+      };
+    }
+    // The server record expired or was pruned: force a fresh login.
+    delete session.sid;
+    return null;
+  }
+  if (session.user) {
+    return {
+      user: session.user,
+      guilds: session.guilds || [],
+      loggedInAt: session.loggedInAt || null,
+      sid: null,
+      session,
+    };
+  }
+  return null;
+}
+
+/**
+ * Store the profile and guild list server-side and leave only a random id in
+ * the encrypted cookie. Keeps the cookie tiny regardless of how many servers
+ * the user can manage.
+ */
+export async function setSessionData(session, { user, guilds, loggedInAt = Date.now() }) {
+  if (session.sid) await deleteServerSession(session.sid);
+  const sid = await createServerSession({ user, guilds, loggedInAt });
+  session.sid = sid;
+  delete session.user;
+  delete session.guilds;
+  delete session.loggedInAt;
+  return sid;
+}
+
+export async function clearSessionData(session) {
+  if (session.sid) await deleteServerSession(session.sid);
+  delete session.sid;
+  delete session.user;
+  delete session.guilds;
+  delete session.loggedInAt;
+}
+
+export async function getSessionUser() {
+  const data = await getSessionData();
+  return data?.user || null;
 }

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getSession } from '@/lib/session.js';
+import { getSession, setSessionData } from '@/lib/session.js';
 import { exchangeCode, fetchOAuthUser, fetchOAuthGuilds } from '@/lib/discord.js';
 import { getStore } from '@/lib/store.js';
 import { hasManagePermission } from '@/lib/auth.js';
@@ -44,7 +44,7 @@ export async function GET(request) {
     ]);
     stage(`profile loaded (${guilds?.length || 0} guilds)`);
 
-    session.user = {
+    const profile = {
       id: user.id,
       username: user.username,
       globalName: user.global_name || null,
@@ -97,16 +97,17 @@ export async function GET(request) {
       stage('local store skipped (slow or unavailable)');
     }
 
-    session.guilds = visible;
-    session.loggedInAt = Date.now();
+    // The guild list is stored server-side, so the cookie stays tiny no matter
+    // how many servers this user can manage.
+    await setSessionData(session, { user: profile, guilds: visible, loggedInAt: Date.now() });
     delete session.oauthState;
     delete session.oauthRedirect;
     const cookieBytes = JSON.stringify(session).length;
     if (cookieBytes > 3500) {
-      console.warn(`[orbit] oauth callback: session payload is ${cookieBytes} bytes; browsers may reject cookies over ~4096 bytes.`);
+      console.warn(`[orbit] oauth callback: cookie payload is ${cookieBytes} bytes; browsers may reject cookies over ~4096 bytes.`);
     }
     await session.save();
-    stage(`session saved (${visible.length} manageable guilds)`);
+    stage(`session saved (${visible.length} manageable guilds, ${cookieBytes} cookie bytes)`);
 
     return NextResponse.redirect(new URL('/servers', base));
   } catch (error) {

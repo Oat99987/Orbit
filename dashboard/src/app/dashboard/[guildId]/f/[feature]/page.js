@@ -4,6 +4,7 @@ import { FEATURE_MAP, CATEGORIES } from '@orbit/shared';
 import { requireGuildAccess } from '@/lib/auth.js';
 import { getStore } from '@/lib/store.js';
 import { fetchGuildChannels, fetchGuildRoles } from '@/lib/discord.js';
+import { publicClan } from '@/lib/clan.js';
 import { ConfigForm } from '@/components/ConfigForm.jsx';
 import { FeatureTools } from '@/components/FeatureTools.jsx';
 import { IconArrowLeft } from '@/components/Icons.jsx';
@@ -75,9 +76,11 @@ export default async function FeaturePage({ params }) {
           featureKey={definition.key}
           guildId={guildId}
           channels={channels}
+          roles={roles}
           backups={record.data.backups || []}
           settings={record.settings[definition.key] || {}}
           embedTemplates={record.data.embedStudioTemplates || []}
+          clan={definition.key === 'clan' ? publicClan(record.data.clan) : null}
           enabled={record.features[definition.key] !== false}
         />
       </div>

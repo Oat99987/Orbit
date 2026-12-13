@@ -420,7 +420,7 @@ export class GuildStore extends EventEmitter {
     // underneath them. The pending flush detects external edits itself.
     if (this.dirty.has(guildId)) return;
     const now = Date.now();
-    if (now - (this.statTimes.get(guildId) || 0) < 200) return;
+    if (now - (this.statTimes.get(guildId) || 0) < 1000) return;
     this.statTimes.set(guildId, now);
     if (this.writing.has(guildId)) return;
     let stat;

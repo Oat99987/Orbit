@@ -36,6 +36,19 @@ test('ensure() creates a migrated default record', () => {
   assert.ok(record.data.users && typeof record.data.users === 'object');
 });
 
+test('clan defaults include ranks, medals and the clan command', () => {
+  const record = store.ensure(guildId);
+  assert.ok(FEATURE_MAP.clan, 'clan feature should be registered');
+  assert.deepEqual(FEATURE_MAP.clan.commands, ['clan']);
+  assert.ok(record.data.clan, 'clan data domain should exist');
+  assert.ok(Array.isArray(record.data.clan.ranks));
+  assert.ok(record.data.clan.ranks.length >= 3);
+  assert.ok(record.data.clan.ranks.every((rank) => rank.id && rank.name));
+  assert.ok(Array.isArray(record.data.clan.medals));
+  assert.ok(record.data.clan.medals.length >= 1);
+  assert.equal(typeof record.data.clan.members, 'object');
+});
+
 test('setFeature() and updateSettings() persist to JSON', async () => {
   await store.setFeature(guildId, 'giveaways', false);
   assert.equal(store.isEnabled(guildId, 'giveaways'), false);

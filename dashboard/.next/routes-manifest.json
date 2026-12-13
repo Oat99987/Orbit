@@ -28,6 +28,14 @@
       "namedRegex": "^/api/guilds/(?<nxtPguildId>[^/]+?)(?:/)?$"
     },
     {
+      "page": "/api/guilds/[guildId]/clan",
+      "regex": "^/api/guilds/([^/]+?)/clan(?:/)?$",
+      "routeKeys": {
+        "nxtPguildId": "nxtPguildId"
+      },
+      "namedRegex": "^/api/guilds/(?<nxtPguildId>[^/]+?)/clan(?:/)?$"
+    },
+    {
       "page": "/api/guilds/[guildId]/embed-templates",
       "regex": "^/api/guilds/([^/]+?)/embed\\-templates(?:/)?$",
       "routeKeys": {

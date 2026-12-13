@@ -54,6 +54,36 @@ export function defaultGuild(guildId) {
       invites: { counts: {}, joined: [] },
       levels: { roleRewards: [] },
       achievements: { definitions: [] },
+      clan: {
+        name: null,
+        motto: '',
+        xp: 0,
+        points: 0,
+        weeklyPoints: 0,
+        weekKey: null,
+        event: null,
+        members: {},
+        promotions: [],
+        ledger: [],
+        // Every rank can grant a Discord role. Members are promoted when both
+        // the XP and points thresholds are met (unless autoPromote is off).
+        ranks: [
+          { id: 'rank_recruit', name: 'Recruit', order: 0, roleId: null, minXp: 0, minPoints: 0, color: '#94A3B8', description: 'Fresh blood. Welcome to the clan.' },
+          { id: 'rank_member', name: 'Member', order: 1, roleId: null, minXp: 500, minPoints: 100, color: '#22D3EE', description: 'A trusted full member.' },
+          { id: 'rank_veteran', name: 'Veteran', order: 2, roleId: null, minXp: 2500, minPoints: 500, color: '#8B5CF6', description: 'Proven in battle and in chat.' },
+          { id: 'rank_officer', name: 'Officer', order: 3, roleId: null, minXp: 8000, minPoints: 2000, color: '#F59E0B', description: 'Leads the roster and keeps the peace.' },
+          { id: 'rank_commander', name: 'Commander', order: 4, roleId: null, minXp: 20000, minPoints: 6000, color: '#EF4444', description: 'The tip of the spear.' },
+        ],
+        // Medals can be awarded manually or automatically when an activity
+        // threshold is crossed. `autoRule` is `{ type, threshold }` or null.
+        medals: [
+          { id: 'medal_founding', name: 'Founding Member', icon: '🎖️', description: 'Was here before the banners were raised.', roleId: null, autoRule: null },
+          { id: 'medal_war', name: 'War Hero', icon: '⚔️', description: 'Carried the clan through a war.', roleId: null, autoRule: null },
+          { id: 'medal_contributor', name: 'Top Contributor', icon: '💎', description: 'Reached 1,000 clan points.', roleId: null, autoRule: { type: 'points', threshold: 1000 } },
+          { id: 'medal_voice', name: 'Voice Veteran', icon: '🎙️', description: 'Spent 10 hours in clan voice.', roleId: null, autoRule: { type: 'voiceMinutes', threshold: 600 } },
+          { id: 'medal_streak', name: 'Streak Keeper', icon: '🔥', description: 'Sent 1,000 messages for the clan.', roleId: null, autoRule: { type: 'messages', threshold: 1000 } },
+        ],
+      },
       starboard: { entries: {} },
       economy: { shop: [] },
       polls: {},

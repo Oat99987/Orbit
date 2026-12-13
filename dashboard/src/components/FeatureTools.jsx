@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { EmbedPreview } from '@/components/previews.jsx';
 import EmbedStudio from '@/components/EmbedStudio.jsx';
+import ClanDashboard from '@/components/ClanDashboard.jsx';
 import { useToast } from '@/components/ToastProvider.jsx';
 import { formatDateTime } from '@/lib/format.js';
 import { IconBolt, IconClock, IconInfo, IconPalette, IconRefresh, IconSpark } from '@/components/Icons.jsx';
@@ -278,8 +279,17 @@ function BackupTools({ guildId, backups }) {
   );
 }
 
-export function FeatureTools({ featureKey, guildId, channels = [], backups = [], settings = {}, embedTemplates = [], enabled = true }) {
-  const tools = featureKey === 'embedStudio'
+export function FeatureTools({ featureKey, guildId, channels = [], roles = [], backups = [], settings = {}, embedTemplates = [], clan = null, enabled = true }) {
+  const tools = featureKey === 'clan' && clan
+    ? (
+      <ClanDashboard
+        guildId={guildId}
+        clan={clan}
+        roles={roles}
+        enabled={enabled}
+      />
+    )
+    : featureKey === 'embedStudio'
     ? (
       <EmbedStudio
         guildId={guildId}

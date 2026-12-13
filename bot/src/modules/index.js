@@ -12,6 +12,7 @@ import infoChannel from './infoChannel.js';
 import invites from './invites.js';
 
 import levels from './levels.js';
+import clan from './clan.js';
 import achievements from './achievements.js';
 import starboard from './starboard.js';
 import economy from './economy.js';
@@ -65,6 +66,7 @@ export const modules = [
 
   // Engagement
   levels,
+  clan,
   achievements,
   starboard,
   economy,

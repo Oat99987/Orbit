@@ -1,15 +1,16 @@
 {
   "version": 1,
   "functions": {
-    "/api/guilds/[guildId]/export": {},
     "/api/auth/login": {},
-    "/api/guilds/[guildId]/permissions": {},
-    "/api/guilds/[guildId]": {},
-    "/api/guilds/[guildId]/features/[feature]": {},
-    "/api/guilds/[guildId]/embed-templates": {},
-    "/api/guilds/[guildId]/users/[userId]": {},
-    "/api/guilds/[guildId]/jobs": {},
     "/api/auth/callback": {},
-    "/api/health": {}
+    "/api/guilds/[guildId]/export": {},
+    "/api/guilds/[guildId]/permissions": {},
+    "/api/guilds/[guildId]/embed-templates": {},
+    "/api/guilds/[guildId]/features/[feature]": {},
+    "/api/guilds/[guildId]": {},
+    "/api/guilds/[guildId]/jobs": {},
+    "/api/guilds/[guildId]/users/[userId]": {},
+    "/api/health": {},
+    "/api/guilds/[guildId]/clan": {}
   }
 }

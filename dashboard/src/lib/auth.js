@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { getSession } from './session.js';
+import { getSessionData } from './session.js';
 import { getStore } from './store.js';
 import { fetchMemberRoleIds } from './discord.js';
 
@@ -25,12 +25,12 @@ export function manageableGuilds(viewer) {
 }
 
 export async function getViewer() {
-  const session = await getSession();
-  if (!session.user) return null;
+  const data = await getSessionData();
+  if (!data?.user) return null;
   return {
-    user: session.user,
-    guilds: session.guilds || [],
-    session,
+    user: data.user,
+    guilds: data.guilds || [],
+    session: data,
   };
 }
 
