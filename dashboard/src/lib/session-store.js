@@ -29,6 +29,7 @@ function state() {
   if (!globalRef.__orbitSessions) {
     globalRef.__orbitSessions = {
       loaded: false,
+      fileFingerprint: null,
       sessions: new Map(),
       chain: Promise.resolve(),
     };
@@ -40,20 +41,38 @@ function sessionFile() {
   return path.join(resolveDataDir(), FILE_NAME);
 }
 
+function getFileFingerprint(file) {
+  try {
+    const stat = fs.statSync(file);
+    return `${file}:${stat.ino}:${stat.mtimeMs}:${stat.size}`;
+  } catch (error) {
+    if (error?.code === 'ENOENT') return `${file}:missing`;
+    throw error;
+  }
+}
+
 function ensureLoaded() {
   const current = state();
-  if (current.loaded) return current;
+  const file = sessionFile();
+  const fingerprint = getFileFingerprint(file);
+  if (current.loaded && current.fileFingerprint === fingerprint) return current;
+
   current.loaded = true;
+  current.fileFingerprint = fingerprint;
+  current.sessions.clear();
   try {
-    const parsed = JSON.parse(fs.readFileSync(sessionFile(), 'utf8'));
+    if (fingerprint.endsWith(':missing')) return current;
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
     const now = Date.now();
     for (const [id, record] of Object.entries(parsed?.sessions || {})) {
       if (record && typeof record === 'object' && record.expiresAt > now) {
         current.sessions.set(id, record);
       }
     }
-  } catch {
-    /* first run, unreadable file, or a corrupt cache — start empty */
+  } catch (error) {
+    current.loaded = false;
+    current.fileFingerprint = null;
+    throw error;
   }
   return current;
 }
@@ -73,28 +92,30 @@ function prune(current) {
   }
 }
 
-function snapshot() {
-  const current = ensureLoaded();
+function snapshot(current) {
   const sessions = {};
   for (const [id, record] of current.sessions) sessions[id] = record;
   return { version: 1, sessions };
 }
 
 function persist() {
-  const current = ensureLoaded();
-  const payload = JSON.stringify(snapshot());
-  current.chain = current.chain
+  const current = state();
+  const payload = JSON.stringify(snapshot(current));
+  const write = current.chain
+    .catch(() => {})
     .then(async () => {
       const file = sessionFile();
       await fsp.mkdir(path.dirname(file), { recursive: true });
       const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
       await fsp.writeFile(tmp, payload, 'utf8');
       await fsp.rename(tmp, file);
-    })
-    .catch(() => {
-      /* a failed session write must never break sign-in */
+      current.fileFingerprint = getFileFingerprint(file);
     });
-  return current.chain;
+  current.chain = write;
+  return write.catch((error) => {
+    console.error('[orbit] dashboard session store write failed', error);
+    throw error;
+  });
 }
 
 export async function createServerSession({ user, guilds, loggedInAt = Date.now() }) {
@@ -121,7 +142,6 @@ export function readServerSession(id) {
   if (!record) return null;
   if (record.expiresAt <= Date.now()) {
     current.sessions.delete(id);
-    persist();
     return null;
   }
   return record;
