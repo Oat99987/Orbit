@@ -43,8 +43,8 @@ DISCORD_CLIENT_ID=...
 DISCORD_CLIENT_SECRET=...
 SESSION_SECRET=...            # 32+ random characters
 # Public HTTPS address users open (TLS terminates here).
-DASHBOARD_URL=https://orbit.wispbyte.org
-PORT=15910                    # port the app listens on (see note below)
+DASHBOARD_URL=https://orbitbot.wispbyte.org
+PORT=17433                    # Wispbyte server port shown in the panel
 DATA_DIR=./data
 NODE_ENV=production
 
@@ -56,26 +56,23 @@ DISCORD_DEBUG=0
 
 Rules for `DASHBOARD_URL`:
 
-- Use the public HTTPS URL users open. Discord requires HTTPS for public OAuth
-  callback URLs.
-- The provider's app port (for example `:15910`) is not necessarily the public
-  HTTPS port. If TLS terminates at `https://orbit.wispbyte.org` on port 443 and
-  the app listens on HTTP port `15910`, set `DASHBOARD_URL=https://orbit.wispbyte.org`
-  and `PORT=15910`. Do not append the app port to the OAuth URL unless the
-  provider also serves HTTPS on that port.
+- Set `DASHBOARD_URL=https://orbitbot.wispbyte.org` (not `http://...`).
+  Discord requires HTTPS for public OAuth callback URLs. Orbit also upgrades
+  the no-port public HTTP URL to HTTPS when building the OAuth URL.
+- `PORT=17433` is the port Wispbyte expects the app to listen on. It is not part
+  of the public URL or Discord callback URI; TLS is handled by Wispbyte's
+  subdomain proxy.
 - No trailing slash.
 - It must not be `http://localhost:3000` on the host. Orbit falls back to
   the request's public origin when it detects that mistake, but set it
   correctly anyway.
-- Public HTTP origins are not automatically upgraded because the app port may
-  not serve TLS. Configure the external HTTPS origin explicitly; localhost
-  remains HTTP for local development. `COOKIE_SECURE` can override cookie
-  security when required.
+- A custom port in an HTTP `DASHBOARD_URL` is not upgraded because that port
+  may not serve TLS. Localhost remains HTTP for local development.
+  `COOKIE_SECURE` can override cookie security when required.
 
-The public HTTPS address and the port the Node process listens on can differ.
-Use the browser-facing HTTPS origin in `DASHBOARD_URL`; set `PORT` to the port
-the host forwards traffic to. Check the startup log:
-`[host] starting dashboard on port <PORT>`.
+Set `PORT` to the server port in the Wispbyte panel. The launcher binds Next.js
+to `0.0.0.0` so the Wispbyte proxy can reach it. Check the startup log:
+`[host] starting dashboard on port 17433 and the bot`.
 
 In **Discord Developer Portal → OAuth2 → Redirects**, add exactly:
 
@@ -86,7 +83,7 @@ In **Discord Developer Portal → OAuth2 → Redirects**, add exactly:
 For example:
 
 ```text
-https://orbit.wispbyte.org/api/auth/callback
+https://orbitbot.wispbyte.org/api/auth/callback
 ```
 
 The URI must exactly match the `redirect_uri` printed by the login route. Use
@@ -106,7 +103,7 @@ copy an HTTP backend port into the OAuth URI.
 6. Start the server. You should see:
 
    ```text
-   [host] starting dashboard on port 12345 and the bot
+   [host] starting dashboard on port 17433 and the bot
    [bot] Loaded 36 modules, 57 commands, ...
    [bot] Logged in as Orbit#...
    [dashboard] Ready in ...
@@ -134,7 +131,7 @@ which build is live.
 Open:
 
 ```text
-https://<your-subdomain>:<port>/api/health
+https://<your-subdomain>/api/health
 ```
 
 The JSON reports, without leaking secrets:

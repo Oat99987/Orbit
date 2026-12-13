@@ -6,6 +6,7 @@ import { NextResponse } from 'next/server';
 import { FEATURES } from '@orbit/shared';
 import { probeDiscord } from '@/lib/discord.js';
 import { resolveDataDir } from '@/lib/store.js';
+import { sessionOptions } from '@/lib/session.js';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -13,15 +14,6 @@ export const dynamic = 'force-dynamic';
 function isSet(name) {
   const value = process.env[name];
   return Boolean(value && !/^(your-|replace-me|changeme)/i.test(value));
-}
-
-function cookieShouldBeSecure() {
-  if (process.env.COOKIE_SECURE === 'true') return true;
-  if (process.env.COOKIE_SECURE === 'false') return false;
-  const url = process.env.DASHBOARD_URL || '';
-  if (url.startsWith('https://')) return true;
-  if (url.startsWith('http://')) return false;
-  return process.env.NODE_ENV === 'production';
 }
 
 async function dataStatus() {
@@ -74,7 +66,7 @@ export async function GET() {
     dashboardUrlIsHttps: dashboardUrlParts?.protocol === 'https:',
     dashboardUrlIsLocalhost: /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(dashboardUrl),
     dashboardUrlHasPath: Boolean(dashboardUrlParts && !['/', ''].includes(dashboardUrlParts.pathname)),
-    cookieSecure: cookieShouldBeSecure(),
+    cookieSecure: sessionOptions.cookieOptions.secure,
   };
 
   const ok = checks.oauthConfigured

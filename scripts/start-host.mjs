@@ -72,7 +72,12 @@ function launch(name, command, args, cwd) {
 }
 
 function launchDashboard() {
-  return launch('dashboard', process.execPath, [nextBin, 'start', '-p', String(port)], dashboardDir);
+  return launch(
+    'dashboard',
+    process.execPath,
+    [nextBin, 'start', '-H', '0.0.0.0', '-p', String(port)],
+    dashboardDir,
+  );
 }
 
 function launchBot() {

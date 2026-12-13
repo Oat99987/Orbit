@@ -13,31 +13,34 @@ function makeRequest(url, headers = {}) {
   };
 }
 
-test('preserves the configured public HTTPS origin without adding the app port', () => {
+test('upgrades the public HTTP domain to HTTPS without adding an app port', () => {
   const previous = process.env.DASHBOARD_URL;
-  process.env.DASHBOARD_URL = 'https://orbit.wispbyte.org';
-
-  try {
-    assert.equal(
-      resolvePublicBase(makeRequest('http://internal:3000')),
-      'https://orbit.wispbyte.org',
-    );
-  } finally {
-    if (previous === undefined) delete process.env.DASHBOARD_URL;
-    else process.env.DASHBOARD_URL = previous;
-  }
-});
-
-test('does not guess HTTPS on a public app port that is configured as HTTP', () => {
-  const previous = process.env.DASHBOARD_URL;
-  process.env.DASHBOARD_URL = 'http://orbit.wispbyte.org:15910';
+  process.env.DASHBOARD_URL = 'http://orbitbot.wispbyte.org';
   const originalWarn = console.warn;
   console.warn = () => {};
 
   try {
     assert.equal(
       resolvePublicBase(makeRequest('http://internal:3000')),
-      'http://orbit.wispbyte.org:15910',
+      'https://orbitbot.wispbyte.org',
+    );
+  } finally {
+    console.warn = originalWarn;
+    if (previous === undefined) delete process.env.DASHBOARD_URL;
+    else process.env.DASHBOARD_URL = previous;
+  }
+});
+
+test('does not upgrade a custom HTTP app port', () => {
+  const previous = process.env.DASHBOARD_URL;
+  process.env.DASHBOARD_URL = 'http://orbitbot.wispbyte.org:17433';
+  const originalWarn = console.warn;
+  console.warn = () => {};
+
+  try {
+    assert.equal(
+      resolvePublicBase(makeRequest('http://internal:3000')),
+      'http://orbitbot.wispbyte.org:17433',
     );
   } finally {
     console.warn = originalWarn;
