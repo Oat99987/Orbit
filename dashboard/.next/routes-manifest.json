@@ -20,12 +20,28 @@
   },
   "dynamicRoutes": [
     {
+      "page": "/api/appeals/[guildId]",
+      "regex": "^/api/appeals/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPguildId": "nxtPguildId"
+      },
+      "namedRegex": "^/api/appeals/(?<nxtPguildId>[^/]+?)(?:/)?$"
+    },
+    {
       "page": "/api/guilds/[guildId]",
       "regex": "^/api/guilds/([^/]+?)(?:/)?$",
       "routeKeys": {
         "nxtPguildId": "nxtPguildId"
       },
       "namedRegex": "^/api/guilds/(?<nxtPguildId>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/guilds/[guildId]/appeals",
+      "regex": "^/api/guilds/([^/]+?)/appeals(?:/)?$",
+      "routeKeys": {
+        "nxtPguildId": "nxtPguildId"
+      },
+      "namedRegex": "^/api/guilds/(?<nxtPguildId>[^/]+?)/appeals(?:/)?$"
     },
     {
       "page": "/api/guilds/[guildId]/clan",
@@ -84,6 +100,14 @@
         "nxtPuserId": "nxtPuserId"
       },
       "namedRegex": "^/api/guilds/(?<nxtPguildId>[^/]+?)/users/(?<nxtPuserId>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/appeal/[guildId]",
+      "regex": "^/appeal/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPguildId": "nxtPguildId"
+      },
+      "namedRegex": "^/appeal/(?<nxtPguildId>[^/]+?)(?:/)?$"
     },
     {
       "page": "/dashboard/[guildId]",

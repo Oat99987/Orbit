@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { EmbedPreview } from '@/components/previews.jsx';
 import EmbedStudio from '@/components/EmbedStudio.jsx';
 import ClanDashboard from '@/components/ClanDashboard.jsx';
+import AppealsAdmin from '@/components/AppealsAdmin.jsx';
 import { useToast } from '@/components/ToastProvider.jsx';
 import { formatDateTime } from '@/lib/format.js';
 import { IconBolt, IconClock, IconInfo, IconPalette, IconRefresh, IconSpark } from '@/components/Icons.jsx';
@@ -289,6 +290,8 @@ export function FeatureTools({ featureKey, guildId, channels = [], roles = [], b
         enabled={enabled}
       />
     )
+    : featureKey === 'appeals'
+    ? <AppealsAdmin guildId={guildId} enabled={enabled} />
     : featureKey === 'embedStudio'
     ? (
       <EmbedStudio

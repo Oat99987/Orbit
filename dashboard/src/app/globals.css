@@ -136,6 +136,10 @@ body {
     @apply badge bg-rose-50 text-rose-600 ring-1 ring-rose-100;
   }
 
+  .badge-warn {
+    @apply badge bg-amber-50 text-amber-700 ring-1 ring-amber-100;
+  }
+
   .sidebar-link {
     @apply flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-ink-500 transition hover:bg-white hover:text-ink-900;
   }

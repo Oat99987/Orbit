@@ -11,6 +11,9 @@ export async function GET(request) {
 
   const base = resolvePublicBase(request);
   const clientId = process.env.DISCORD_CLIENT_ID;
+  // A same-origin path to return to after sign-in (used by the appeals page).
+  const requestedNext = new URL(request.url).searchParams.get('next') || '';
+  const next = /^\/(?!\/)[^\s]{0,300}$/.test(requestedNext) ? requestedNext : null;
 
   if (!clientId || !process.env.DISCORD_CLIENT_SECRET) {
     console.log('[orbit] oauth login: missing DISCORD_CLIENT_ID or DISCORD_CLIENT_SECRET');
@@ -39,6 +42,8 @@ export async function GET(request) {
   const session = await getSession();
   session.oauthState = state;
   session.oauthRedirect = redirectUri;
+  if (next) session.oauthNext = next;
+  else delete session.oauthNext;
 
   console.log('[orbit] oauth login: saving session');
   await session.save();

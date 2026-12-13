@@ -46,7 +46,12 @@ export function defaultGuild(guildId) {
     },
     data: {
       cases: {},
+      appeals: { items: {}, counter: 0 },
       users: {},
+      afk: {},
+      autoresponders: [],
+      tempRoles: [],
+      memberCounter: {},
       security: { lockdown: false, lockedChannels: [] },
       verify: {},
       reactionRoles: [],

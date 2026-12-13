@@ -99,9 +99,11 @@ export async function GET(request) {
 
     // The guild list is stored server-side, so the cookie stays tiny no matter
     // how many servers this user can manage.
+    const next = session.oauthNext;
     await setSessionData(session, { user: profile, guilds: visible, loggedInAt: Date.now() });
     delete session.oauthState;
     delete session.oauthRedirect;
+    delete session.oauthNext;
     const cookieBytes = JSON.stringify(session).length;
     if (cookieBytes > 3500) {
       console.warn(`[orbit] oauth callback: cookie payload is ${cookieBytes} bytes; browsers may reject cookies over ~4096 bytes.`);
@@ -109,7 +111,8 @@ export async function GET(request) {
     await session.save();
     stage(`session saved (${visible.length} manageable guilds, ${cookieBytes} cookie bytes)`);
 
-    return NextResponse.redirect(new URL('/servers', base));
+    const destination = next && next.startsWith('/') && !next.startsWith('//') ? next : '/servers';
+    return NextResponse.redirect(new URL(destination, base));
   } catch (error) {
     const ms = Date.now() - started;
     console.error(`[orbit] oauth callback failed after ${ms}ms:`, error);

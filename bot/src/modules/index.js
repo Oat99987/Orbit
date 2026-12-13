@@ -1,5 +1,7 @@
 import moderation from './moderation.js';
 import cases from './cases.js';
+import appeals from './appeals.js';
+import modDm from './modDm.js';
 import automod from './automod.js';
 import security from './security.js';
 import verify from './verify.js';
@@ -10,6 +12,7 @@ import reactionRoles from './reactionRoles.js';
 import autoRoles from './autoRoles.js';
 import infoChannel from './infoChannel.js';
 import invites from './invites.js';
+import afk from './afk.js';
 
 import levels from './levels.js';
 import clan from './clan.js';
@@ -27,6 +30,9 @@ import forms from './forms.js';
 import tempVoice from './tempVoice.js';
 
 import automations from './automations.js';
+import autoresponder from './autoresponder.js';
+import tempRoles from './tempRoles.js';
+import memberCounter from './memberCounter.js';
 import prefixCommands from './prefixCommands.js';
 import customCommands from './customCommands.js';
 import embeds from './embeds.js';
@@ -52,6 +58,8 @@ export const modules = [
   // Moderation
   moderation,
   cases,
+  appeals,
+  modDm,
   automod,
   security,
   verify,
@@ -63,6 +71,7 @@ export const modules = [
   autoRoles,
   infoChannel,
   invites,
+  afk,
 
   // Engagement
   levels,
@@ -83,6 +92,9 @@ export const modules = [
 
   // Automation & Tools
   automations,
+  autoresponder,
+  tempRoles,
+  memberCounter,
   prefixCommands,
   customCommands,
   embeds,

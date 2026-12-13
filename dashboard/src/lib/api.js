@@ -21,6 +21,18 @@ export async function requireApiGuild(guildId) {
   return { viewer };
 }
 
+/**
+ * Guard for endpoints that only need a signed-in Discord user (for example the
+ * public appeals flow). Guild management is not required.
+ */
+export async function requireApiUser() {
+  const viewer = await getViewer();
+  if (!viewer) {
+    return { response: NextResponse.json({ error: 'You need to sign in with Discord first.' }, { status: 401 }) };
+  }
+  return { viewer };
+}
+
 export function badRequest(message) {
   return NextResponse.json({ error: message }, { status: 400 });
 }

@@ -3,14 +3,16 @@
   "functions": {
     "/api/auth/login": {},
     "/api/auth/callback": {},
+    "/api/appeals/[guildId]": {},
     "/api/guilds/[guildId]/export": {},
-    "/api/guilds/[guildId]/permissions": {},
+    "/api/guilds/[guildId]/appeals": {},
     "/api/guilds/[guildId]/embed-templates": {},
-    "/api/guilds/[guildId]/features/[feature]": {},
-    "/api/guilds/[guildId]": {},
+    "/api/guilds/[guildId]/permissions": {},
     "/api/guilds/[guildId]/jobs": {},
+    "/api/guilds/[guildId]/features/[feature]": {},
+    "/api/guilds/[guildId]/clan": {},
     "/api/guilds/[guildId]/users/[userId]": {},
-    "/api/health": {},
-    "/api/guilds/[guildId]/clan": {}
+    "/api/guilds/[guildId]": {},
+    "/api/health": {}
   }
 }

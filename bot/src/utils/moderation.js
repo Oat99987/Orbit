@@ -34,8 +34,13 @@ export async function createCase(ctx, guild, {
   });
 
   const settings = ctx.store.ensure(guild.id).settings;
-  const shouldDm = dm === null ? settings.moderation?.dmOnAction !== false : dm;
-  if (shouldDm && user?.send) {
+  // When the Moderation DMs module is on it owns the notification, because it
+  // can include the appeal link and per-action toggles. Explicit `dm: false`
+  // (purge, locks, automod, security) suppresses the old built-in notice too.
+  const modDmEnabled = ctx.store.isEnabled(guild.id, 'modDm');
+  const shouldDm = dm === null ? (modDmEnabled || settings.moderation?.dmOnAction !== false) : dm;
+  const builtInDm = dm === null ? (!modDmEnabled && settings.moderation?.dmOnAction !== false) : dm;
+  if (builtInDm && user?.send) {
     const dmEmbed = baseEmbed('warn')
       .setTitle(`You received a ${action} in ${guild.name}`)
       .setDescription(`**Reason:** ${reason}`)
@@ -61,7 +66,15 @@ export async function createCase(ctx, guild, {
     await channel.send({ embeds: [embed] }).catch(() => {});
   }
 
-  ctx.client.emit('orbit:modAction', { guildId: guild.id, entry, moderatorId: moderator?.id });
+  ctx.client.emit('orbit:modAction', {
+    guildId: guild.id,
+    entry,
+    moderatorId: moderator?.id || null,
+    durationMs,
+    // Unbans pass `dm: false` because the old built-in notice made no sense for
+    // them, but the Moderation DMs module has its own opt-in `dmUnban` toggle.
+    notify: dm === false ? entry.action === 'unban' : shouldDm,
+  });
   return entry;
 }
 

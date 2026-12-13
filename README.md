@@ -108,20 +108,23 @@ orbit/
 
 ## Features
 
-All 36 modules are independently toggleable. Settings are validated against the descriptors in
+All 44 modules are independently toggleable. Settings are validated against the descriptors in
 `packages/shared/src/features.js`, so the dashboard forms and commands always agree.
 
 | Category | Modules |
 | --- | --- |
-| **Moderation** | Moderation, Case History, Auto Moderation, Security, Verification |
-| **Welcome & Community** | Welcome & Goodbye, Greet Messages, Reaction Roles, Auto Roles, Information Channel, Invite Tracking |
-| **Engagement** | Levels & XP, Achievements, Starboard, Economy, Polls, Giveaways, Birthdays, Suggestions, Boost Messages & Roles |
+| **Moderation** | Moderation, Case History, Appeals, Moderation DMs, Auto Moderation, Security, Verification |
+| **Welcome & Community** | Welcome & Goodbye, Greet Messages, Reaction Roles, Auto Roles, Information Channel, Invite Tracking, AFK Status |
+| **Engagement** | Levels & XP, Clan & Ranks, Achievements, Starboard, Economy, Polls, Giveaways, Birthdays, Suggestions, Boost Messages & Roles |
 | **Support** | Ticketing, Forms, Temporary Voice |
-| **Automation & Tools** | Automations, Prefix Commands, Custom Commands, Embed Builder, Sticky Messages, Tags, Reminders, Emoji Builder, Backups |
+| **Automation & Tools** | Auto Responder, Temporary Roles, Member Counter, Automations, Prefix Commands, Custom Commands, Embed Builder, Sticky Messages, Tags, Reminders, Emoji Builder, Backups |
 | **Insights** | Statistics, Server Analytics, Advanced Logging, Command Info |
 
 Highlights:
 
+- **Appeals**: members appeal warnings, timeouts, kicks and bans from a private page at
+  `/appeal/<guildId>`. Staff review them from the dashboard or `/appeal`, and approved ban appeals can
+  unban automatically. Moderation DMs include the appeal link on every action.
 - Embed builders with colour fields, image/thumbnail URLs and live Discord-style previews.
 - Welcome and rank cards generated as SVG → PNG with `sharp` (no native canvas dependency).
 - Scheduled reminders, poll/giveaway endings, birthday rolls, backups and dashboard actions are

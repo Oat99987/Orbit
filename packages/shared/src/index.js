@@ -8,4 +8,5 @@ export { newId, sha256, safeEqual } from './util/ids.js';
 export * from './util/time.js';
 export * from './util/levels.js';
 export * from './util/placeholders.js';
+export * from './appeals.js';
 export { renderWelcomeCard, renderRankCard, resizeEmoji } from './util/cards.js';
