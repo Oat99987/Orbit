@@ -240,7 +240,7 @@ on any subdomain out of the box. Only `DASHBOARD_URL` and the Discord redirect U
 If sign-in hangs or times out on a host, open `/api/health` on the public URL. It reports whether the
 container can reach Discord, whether `DASHBOARD_URL` looks right, and whether the shared data folder
 is writable, without exposing secrets. See [`docs/WISPBYTE.md`](docs/WISPBYTE.md) for a step-by-step
-single-container setup (bot + dashboard together via `npm run start:host`) and an OAuth log decoder.
+single-container setup (bot + dashboard together via `node scripts/start-host.mjs`) and an OAuth log decoder.
 
 
 ## Tests and checks

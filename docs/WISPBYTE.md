@@ -19,7 +19,7 @@ dashboard process in the same container is fine. Do not start a second bot.
 | --- | --- |
 | Runtime | Node.js image |
 | Build | `npm ci && npm run build` (production build, not `next dev`) |
-| Start | `npm run start:host` or `node scripts/start-host.mjs` |
+| Start | `node scripts/start-host.mjs` |
 | Working directory | repository root |
 | Port | the port Wispbyte shows in **Console → Server info → Address** |
 
@@ -102,8 +102,7 @@ copy an HTTP backend port into the OAuth URI.
    so the host does **not** need to run `npm run build` to start. Only rebuild
    after you change dashboard source (do it locally if the host is short on
    memory). A host that runs `npm install` on deploy is enough.
-5. Set the startup command/file to `scripts/start-host.mjs` (or
-   `npm run start:host`).
+5. Set the startup command/file to `node scripts/start-host.mjs`.
 6. Start the server. You should see:
 
    ```text
@@ -114,6 +113,21 @@ copy an HTTP backend port into the OAuth URI.
    ```
 
 7. Open `/api/health` on the public URL.
+
+## Updating an existing server
+
+The panel runs `git pull` on start. If it aborts with `Your local changes to the
+following files would be overwritten by merge: package.json`, the checkout is
+stuck on an old commit and the dashboard keeps serving that old build. Orbit
+deliberately keeps the root `package.json` identical to the version used for the
+first deploy, so pulling new commits never rewrites it. If the conflict appears
+anyway, discard the local `package.json` change once (panel file manager or a
+one-time `git reset --hard origin/main`), then restart.
+
+After a successful pull the committed `dashboard/.next` is replaced with the new
+production build, so the host does not need to rebuild. `/api/health` now
+reports `build.id`, `build.features` and `build.clanModule` so you can confirm
+which build is live.
 
 ## Diagnosing OAuth
 
