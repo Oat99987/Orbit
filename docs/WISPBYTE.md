@@ -66,9 +66,11 @@ Rules for `DASHBOARD_URL`:
 - It must not be `http://localhost:3000` on the host. Orbit falls back to
   the request's public origin when it detects that mistake, but set it
   correctly anyway.
-- A custom port in an HTTP `DASHBOARD_URL` is not upgraded because that port
-  may not serve TLS. Localhost remains HTTP for local development.
-  `COOKIE_SECURE` can override cookie security when required.
+- If an HTTP `DASHBOARD_URL` includes the app's `PORT`, Orbit removes that
+  backend port and uses the public HTTPS origin for OAuth. Other custom ports
+  are preserved because they may be public TLS ports. Localhost remains HTTP
+  for local development. `COOKIE_SECURE` can override cookie security when
+  required.
 
 Set `PORT` to the server port in the Wispbyte panel. The launcher binds Next.js
 to `0.0.0.0` so the Wispbyte proxy can reach it. Check the startup log:

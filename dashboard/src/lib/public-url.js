@@ -52,7 +52,10 @@ function normalizePublicOAuthOrigin(base) {
     return base;
   }
   if (url.protocol === 'http:' && !isLocalHostname(url.hostname)) {
-    if (!url.port || url.port === '80') {
+    const appPort = process.env.PORT || '';
+    const portIsAppPort = Boolean(appPort && url.port === appPort);
+    if (!url.port || url.port === '80' || portIsAppPort) {
+      if (portIsAppPort) url.port = '';
       url.protocol = 'https:';
       console.warn(
         `[orbit] OAuth redirect origin ${base} uses HTTP; using its HTTPS origin ${url.origin}.`,

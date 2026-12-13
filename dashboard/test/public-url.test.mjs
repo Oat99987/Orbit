@@ -31,9 +31,33 @@ test('upgrades the public HTTP domain to HTTPS without adding an app port', () =
   }
 });
 
+test('removes the HTTP app port before creating the public HTTPS OAuth origin', () => {
+  const previousUrl = process.env.DASHBOARD_URL;
+  const previousPort = process.env.PORT;
+  process.env.DASHBOARD_URL = 'http://orbitbot.wispbyte.org:17433';
+  process.env.PORT = '17433';
+  const originalWarn = console.warn;
+  console.warn = () => {};
+
+  try {
+    assert.equal(
+      resolvePublicBase(makeRequest('http://internal:17433')),
+      'https://orbitbot.wispbyte.org',
+    );
+  } finally {
+    console.warn = originalWarn;
+    if (previousUrl === undefined) delete process.env.DASHBOARD_URL;
+    else process.env.DASHBOARD_URL = previousUrl;
+    if (previousPort === undefined) delete process.env.PORT;
+    else process.env.PORT = previousPort;
+  }
+});
+
 test('does not upgrade a custom HTTP app port', () => {
   const previous = process.env.DASHBOARD_URL;
+  const previousPort = process.env.PORT;
   process.env.DASHBOARD_URL = 'http://orbitbot.wispbyte.org:17433';
+  process.env.PORT = '3000';
   const originalWarn = console.warn;
   console.warn = () => {};
 
@@ -46,6 +70,8 @@ test('does not upgrade a custom HTTP app port', () => {
     console.warn = originalWarn;
     if (previous === undefined) delete process.env.DASHBOARD_URL;
     else process.env.DASHBOARD_URL = previous;
+    if (previousPort === undefined) delete process.env.PORT;
+    else process.env.PORT = previousPort;
   }
 });
 
