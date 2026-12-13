@@ -37,6 +37,7 @@ import prefixCommands from './prefixCommands.js';
 import customCommands from './customCommands.js';
 import embeds from './embeds.js';
 import embedStudio from './embedStudio.js';
+import botProfile from './botProfile.js';
 import sticky from './sticky.js';
 import tags from './tags.js';
 import reminders from './reminders.js';
@@ -99,6 +100,7 @@ export const modules = [
   customCommands,
   embeds,
   embedStudio,
+  botProfile,
   sticky,
   tags,
   reminders,

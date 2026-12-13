@@ -108,7 +108,7 @@ orbit/
 
 ## Features
 
-All 44 modules are independently toggleable. Settings are validated against the descriptors in
+All 45 modules are independently toggleable. Settings are validated against the descriptors in
 `packages/shared/src/features.js`, so the dashboard forms and commands always agree.
 
 | Category | Modules |
@@ -117,7 +117,7 @@ All 44 modules are independently toggleable. Settings are validated against the 
 | **Welcome & Community** | Welcome & Goodbye, Greet Messages, Reaction Roles, Auto Roles, Information Channel, Invite Tracking, AFK Status |
 | **Engagement** | Levels & XP, Clan & Ranks, Achievements, Starboard, Economy, Polls, Giveaways, Birthdays, Suggestions, Boost Messages & Roles |
 | **Support** | Ticketing, Forms, Temporary Voice |
-| **Automation & Tools** | Auto Responder, Temporary Roles, Member Counter, Automations, Prefix Commands, Custom Commands, Embed Builder, Sticky Messages, Tags, Reminders, Emoji Builder, Backups |
+| **Automation & Tools** | Auto Responder, Temporary Roles, Member Counter, Automations, Prefix Commands, Custom Commands, Embed Builder, Embed Studio, Bot Profile, Sticky Messages, Tags, Reminders, Emoji Builder, Backups |
 | **Insights** | Statistics, Server Analytics, Advanced Logging, Command Info |
 
 Highlights:
@@ -125,6 +125,13 @@ Highlights:
 - **Appeals**: members appeal warnings, timeouts, kicks and bans from a private page at
   `/appeal/<guildId>`. Staff review them from the dashboard or `/appeal`, and approved ban appeals can
   unban automatically. Moderation DMs include the appeal link on every action.
+- **Clan & Ranks**: a full clan loop with role-backed ranks, automatic promotions, medals, daily
+  streaks, rotating weekly quests, timed wars with per-member scoring, a treasury, timed perks,
+  inactivity demotions and weekly analytics. Everything is configurable from the dashboard and
+  `/clan`.
+- **Bot Profile**: server admins can upload a per-server avatar, banner, nickname and bio for the bot
+  right from the dashboard. Images are resized in the browser and applied with Discord's per-guild
+  member profile API.
 - Embed builders with colour fields, image/thumbnail URLs and live Discord-style previews.
 - Welcome and rank cards generated as SVG → PNG with `sharp` (no native canvas dependency).
 - Scheduled reminders, poll/giveaway endings, birthday rolls, backups and dashboard actions are
@@ -198,14 +205,14 @@ The dashboard listens on port `3000`; the bot runs headless. Both restart automa
 ## Deploying on a subdomain
 
 Orbit works on any host that gives you a subdomain and keeps a writable disk, e.g.
-`https://orbit.example.com`.
+`https://orbit.wispbyte.org`.
 
 1. **DNS / TLS** — point the subdomain at your server or PaaS app and enable HTTPS. If you run your
    own VPS, terminate TLS with Caddy or Nginx in front of the dashboard container.
 2. **Environment** — on the dashboard service set:
    ```ini
    # Public HTTPS origin (the provider may terminate TLS before the app port).
-   DASHBOARD_URL=https://orbit.example.com
+   DASHBOARD_URL=https://orbit.wispbyte.org
    NODE_ENV=production
    SESSION_SECRET=<the same long random string>
    PORT=<the port your provider assigns>   # defaults to 3000
@@ -216,7 +223,7 @@ Orbit works on any host that gives you a subdomain and keeps a writable disk, e.
    public deployments. Set `COOKIE_SECURE=true|false` only to override that behavior.
 3. **Discord redirect** — in the developer portal, add exactly:
    ```
-   https://orbit.example.com:15190/api/auth/callback
+   https://orbit.wispbyte.org/api/auth/callback
    ```
    `DASHBOARD_URL` and this URI must match character-for-character, including the port. Keep
    `http://localhost:3000/api/auth/callback` too if you also develop locally.

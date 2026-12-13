@@ -44,6 +44,14 @@
       "namedRegex": "^/api/guilds/(?<nxtPguildId>[^/]+?)/appeals(?:/)?$"
     },
     {
+      "page": "/api/guilds/[guildId]/bot-profile",
+      "regex": "^/api/guilds/([^/]+?)/bot\\-profile(?:/)?$",
+      "routeKeys": {
+        "nxtPguildId": "nxtPguildId"
+      },
+      "namedRegex": "^/api/guilds/(?<nxtPguildId>[^/]+?)/bot\\-profile(?:/)?$"
+    },
+    {
       "page": "/api/guilds/[guildId]/clan",
       "regex": "^/api/guilds/([^/]+?)/clan(?:/)?$",
       "routeKeys": {

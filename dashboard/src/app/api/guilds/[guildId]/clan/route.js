@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { CLAN_PERKS, ensureClanShape } from '@orbit/shared';
 import { requireApiGuild, badRequest, serverError } from '@/lib/api.js';
 import { getStore } from '@/lib/store.js';
 import { publicClan } from '@/lib/clan.js';
@@ -9,6 +10,7 @@ export const dynamic = 'force-dynamic';
 const MAX_RANKS = 50;
 const MAX_MEDALS = 50;
 const AUTO_TYPES = new Set(['xp', 'points', 'messages', 'voiceMinutes']);
+const PERK_KEYS = new Set(CLAN_PERKS.map((perk) => perk.key));
 
 const isId = (value) => /^\d{5,25}$/.test(String(value || ''));
 
@@ -111,7 +113,7 @@ export async function GET(request, context) {
   const store = await getStore();
   const record = store.ensure(guildId);
   return NextResponse.json(
-    { ok: true, clan: publicClan(record.data.clan || {}) },
+    { ok: true, clan: publicClan(record.data.clan || {}, { rosterLimit: 75 }) },
     { headers: { 'cache-control': 'no-store' } },
   );
 }
@@ -140,7 +142,7 @@ export async function PATCH(request, context) {
   try {
     const store = await getStore();
     const clan = await store.mutate(guildId, (record) => {
-      const live = record.data.clan;
+      const live = ensureClanShape(record.data.clan || {});
       live.name = text(body.name, 80).trim() || null;
       live.motto = text(body.motto, 200).trim();
       live.ranks = ranks;
@@ -159,14 +161,15 @@ export async function PATCH(request, context) {
       ranks: ranks.length,
       medals: medals.length,
     });
-    return NextResponse.json({ ok: true, clan: publicClan(clan) });
+    return NextResponse.json({ ok: true, clan: publicClan(clan, { rosterLimit: 75 }) });
   } catch (error) {
     console.error('[orbit] clan config save failed', error);
     return serverError('Could not save the clan configuration.');
   }
 }
 
-const ACTIONS = new Set(['promote', 'demote', 'set_rank', 'award_medal', 'points', 'note']);
+const MEMBER_ACTIONS = new Set(['promote', 'demote', 'set_rank', 'award_medal', 'points', 'note', 'kick']);
+const CLAN_ACTIONS = new Set(['start_war', 'end_war', 'rotate_quests', 'buy_perk', 'snapshot']);
 
 export async function POST(request, context) {
   const { guildId } = await context.params;
@@ -181,27 +184,29 @@ export async function POST(request, context) {
   }
 
   const action = String(body.action || '');
-  if (!ACTIONS.has(action)) return badRequest('That clan action is not allowed.');
+  if (!MEMBER_ACTIONS.has(action) && !CLAN_ACTIONS.has(action)) {
+    return badRequest('That clan action is not allowed.');
+  }
 
   const store = await getStore();
   const record = store.ensure(guildId);
-  if (record.features.clan === false) return badRequest('Enable the Clan feature before managing members.');
-
-  const userId = String(body.userId || '');
-  if (!isId(userId)) return badRequest('Choose a valid member.');
+  if (record.features.clan === false) return badRequest('Enable the Clan feature before managing it.');
 
   const payload = {
     action,
-    userId,
     by: auth.viewer.user.id,
     reason: text(body.reason, 200),
   };
 
+  if (MEMBER_ACTIONS.has(action)) {
+    const userId = String(body.userId || '');
+    if (!isId(userId)) return badRequest('Choose a valid member.');
+    payload.userId = userId;
+  }
+
   if (action === 'promote' || action === 'set_rank' || action === 'demote') {
     const clan = record.data.clan || {};
-    if (action === 'demote') {
-      // The bot resolves the previous rank when it applies the job.
-    } else {
+    if (action === 'promote' || action === 'set_rank') {
       const rankId = String(body.rankId || '');
       if (!(clan.ranks || []).some((rank) => rank.id === rankId)) return badRequest('Choose a valid rank.');
       payload.rankId = rankId;
@@ -218,6 +223,17 @@ export async function POST(request, context) {
     payload.amount = amount;
   } else if (action === 'note') {
     payload.note = text(body.note, 500);
+  } else if (action === 'start_war') {
+    payload.name = text(body.name, 80).trim() || 'Clan war';
+    payload.target = number(body.target, 3000, 100, 1_000_000);
+    payload.hours = number(body.hours, 72, 1, 720);
+    payload.pointsPerUnit = number(body.pointsPerUnit, 1, 0, 100);
+    payload.treasuryReward = number(body.treasuryReward, 150, 0, 1_000_000);
+    if (record.data.clan?.war) return badRequest('A war is already running. End it before starting another.');
+  } else if (action === 'buy_perk') {
+    const perk = String(body.perk || '');
+    if (!PERK_KEYS.has(perk)) return badRequest('Choose a valid clan perk.');
+    payload.perk = perk;
   }
 
   try {
@@ -226,7 +242,7 @@ export async function POST(request, context) {
       payload,
       runAt: Date.now(),
     });
-    store.recordAudit(guildId, 'clan-action', { action, userId, jobId: job.id, by: auth.viewer.user.id });
+    store.recordAudit(guildId, 'clan-action', { action, jobId: job.id, by: auth.viewer.user.id });
     return NextResponse.json({ ok: true, job });
   } catch (error) {
     console.error('[orbit] clan action queue failed', error);

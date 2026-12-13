@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { EmbedPreview } from '@/components/previews.jsx';
 import EmbedStudio from '@/components/EmbedStudio.jsx';
 import ClanDashboard from '@/components/ClanDashboard.jsx';
+import BotProfileEditor from '@/components/BotProfileEditor.jsx';
 import AppealsAdmin from '@/components/AppealsAdmin.jsx';
 import { useToast } from '@/components/ToastProvider.jsx';
 import { formatDateTime } from '@/lib/format.js';
@@ -280,7 +281,7 @@ function BackupTools({ guildId, backups }) {
   );
 }
 
-export function FeatureTools({ featureKey, guildId, channels = [], roles = [], backups = [], settings = {}, embedTemplates = [], clan = null, enabled = true }) {
+export function FeatureTools({ featureKey, guildId, channels = [], roles = [], backups = [], settings = {}, embedTemplates = [], clan = null, botProfile = null, enabled = true }) {
   const tools = featureKey === 'clan' && clan
     ? (
       <ClanDashboard
@@ -288,8 +289,11 @@ export function FeatureTools({ featureKey, guildId, channels = [], roles = [], b
         clan={clan}
         roles={roles}
         enabled={enabled}
+        settings={settings}
       />
     )
+    : featureKey === 'botProfile'
+    ? <BotProfileEditor guildId={guildId} profile={botProfile || {}} settings={settings} enabled={enabled} />
     : featureKey === 'appeals'
     ? <AppealsAdmin guildId={guildId} enabled={enabled} />
     : featureKey === 'embedStudio'

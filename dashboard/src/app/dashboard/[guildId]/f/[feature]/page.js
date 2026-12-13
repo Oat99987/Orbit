@@ -81,6 +81,7 @@ export default async function FeaturePage({ params }) {
           settings={record.settings[definition.key] || {}}
           embedTemplates={record.data.embedStudioTemplates || []}
           clan={definition.key === 'clan' ? publicClan(record.data.clan) : null}
+          botProfile={definition.key === 'botProfile' ? record.data.botProfile || {} : null}
           enabled={record.features[definition.key] !== false}
         />
       </div>
