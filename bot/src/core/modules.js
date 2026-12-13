@@ -21,6 +21,30 @@ export async function loadModules(ctx) {
   ctx.jobHandlers = new Map();
   ctx.crons = [];
 
+  /**
+   * Feature-flag guard cache.
+   *
+   * Every gateway event is offered to every module, and every guild message
+   * would otherwise run ~40 `store.isEnabled()` lookups — each of which does a
+   * cached read plus an mtime check. Cache the boolean per guild and drop it
+   * when the store reports a change (dashboard edit or external write), so the
+   * hot path is a plain Map lookup.
+   */
+  const flagCache = new Map();
+  const isEnabled = (guildId, featureKey) => {
+    let flags = flagCache.get(guildId);
+    if (!flags) {
+      flags = new Map();
+      flagCache.set(guildId, flags);
+    }
+    if (!flags.has(featureKey)) flags.set(featureKey, ctx.store.isEnabled(guildId, featureKey));
+    return flags.get(featureKey);
+  };
+  ctx.store.on?.('changed', (event = {}) => {
+    if (event.guildId) flagCache.delete(event.guildId);
+    else flagCache.clear();
+  });
+
   for (const mod of modules) {
     for (const command of mod.commands || []) {
       if (ctx.commands.has(command.name)) {
@@ -46,7 +70,7 @@ export async function loadModules(ctx) {
       ctx.client.on(event, (...args) => {
         try {
           const guildId = guildIdFromArgs(args);
-          if (guildId && !ctx.store.isEnabled(guildId, mod.key)) return;
+          if (guildId && !isEnabled(guildId, mod.key)) return;
           Promise.resolve(handler(ctx, ...args)).catch((err) => {
             ctx.logger.error(`[${mod.key}] ${event} handler failed`, err);
           });
