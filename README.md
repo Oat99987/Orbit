@@ -127,8 +127,8 @@ Highlights:
   unban automatically. Moderation DMs include the appeal link on every action.
 - **Clan & Ranks**: a full clan loop with role-backed ranks, automatic promotions, medals, daily
   streaks, rotating weekly quests, timed wars with per-member scoring, a treasury, timed perks,
-  inactivity demotions and weekly analytics. Everything is configurable from the dashboard and
-  `/clan`.
+  inactivity demotions and weekly analytics. Everything is managed from its own **Clans** page in
+  the dashboard (module settings live on the Clan feature page) and from `/clan`.
 - **Bot Profile**: server admins can upload a per-server avatar, banner, nickname and bio for the bot
   right from the dashboard. Images are resized in the browser and applied with Discord's per-guild
   member profile API.

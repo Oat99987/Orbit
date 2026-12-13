@@ -62,6 +62,15 @@ export function Sidebar({ guildId, categories, features, enabledCount }) {
           <NavLink href={base} active={isOverview} icon={<IconGrid className="h-[18px] w-[18px]" />} label="Overview" />
         </div>
 
+        <div className="mt-1.5 px-2">
+          <NavLink
+            href={`${base}/clan`}
+            active={pathname === `${base}/clan`}
+            icon="🛡️"
+            label="Clans"
+          />
+        </div>
+
         {categories.map((category) => {
           const list = featureList(category.key);
           if (!list.length) return null;

@@ -3,6 +3,7 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { constants as fsConstants } from 'node:fs';
 import { NextResponse } from 'next/server';
+import { FEATURES } from '@orbit/shared';
 import { probeDiscord } from '@/lib/discord.js';
 import { resolveDataDir } from '@/lib/store.js';
 
@@ -58,6 +59,9 @@ export async function GET() {
     dataStatus(),
     probeDiscord({ timeout: 8000 }),
   ]);
+  const buildId = await fsp.readFile(path.join(process.cwd(), '.next', 'BUILD_ID'), 'utf8')
+    .then((value) => value.trim() || null)
+    .catch(() => null);
 
   const checks = {
     oauthConfigured,
@@ -91,6 +95,11 @@ export async function GET() {
       dashboardUrl: dashboardUrl || null,
       dataDir: data.dir,
       discordRequestTimeoutMs: Number(process.env.DISCORD_REQUEST_TIMEOUT_MS) || 12000,
+    },
+    build: {
+      id: buildId,
+      features: FEATURES.length,
+      clanModule: FEATURES.some((feature) => feature.key === 'clan'),
     },
     checks,
     data,

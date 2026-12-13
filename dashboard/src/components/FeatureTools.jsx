@@ -1,10 +1,10 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { EmbedPreview } from '@/components/previews.jsx';
 import EmbedStudio from '@/components/EmbedStudio.jsx';
-import ClanDashboard from '@/components/ClanDashboard.jsx';
 import BotProfileEditor from '@/components/BotProfileEditor.jsx';
 import AppealsAdmin from '@/components/AppealsAdmin.jsx';
 import { useToast } from '@/components/ToastProvider.jsx';
@@ -281,16 +281,21 @@ function BackupTools({ guildId, backups }) {
   );
 }
 
-export function FeatureTools({ featureKey, guildId, channels = [], roles = [], backups = [], settings = {}, embedTemplates = [], clan = null, botProfile = null, enabled = true }) {
-  const tools = featureKey === 'clan' && clan
+export function FeatureTools({ featureKey, guildId, channels = [], roles = [], backups = [], settings = {}, embedTemplates = [], botProfile = null, enabled = true }) {
+  const tools = featureKey === 'clan'
     ? (
-      <ClanDashboard
-        guildId={guildId}
-        clan={clan}
-        roles={roles}
-        enabled={enabled}
-        settings={settings}
-      />
+      <section className="card flex flex-wrap items-center justify-between gap-4 p-5">
+        <div>
+          <h2 className="text-sm font-bold text-ink-900">Clan management lives on its own page</h2>
+          <p className="mt-1 max-w-xl text-xs leading-relaxed text-ink-500">
+            Ranks, medals, wars, quests, the treasury and the full roster are managed from the standalone
+            Clans module. Use this page for the feature toggle and module settings.
+          </p>
+        </div>
+        <Link href={`/dashboard/${guildId}/clan`} className="btn-primary">
+          Open Clans
+        </Link>
+      </section>
     )
     : featureKey === 'botProfile'
     ? <BotProfileEditor guildId={guildId} profile={botProfile || {}} settings={settings} enabled={enabled} />

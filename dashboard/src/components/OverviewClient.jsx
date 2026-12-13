@@ -235,10 +235,10 @@ export function OverviewClient({ guildId, serverName, categories, features, init
                             <span>{feature.settingsCount} setting{feature.settingsCount === 1 ? '' : 's'}</span>
                           </span>
                           <Link
-                            href={`${base}/f/${feature.key}`}
+                            href={feature.key === 'clan' ? `${base}/clan` : `${base}/f/${feature.key}`}
                             className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-brand-700 transition hover:bg-brand-50"
                           >
-                            Configure
+                            {feature.key === 'clan' ? 'Open' : 'Configure'}
                             <IconArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                           </Link>
                         </div>

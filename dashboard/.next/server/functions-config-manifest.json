@@ -3,17 +3,17 @@
   "functions": {
     "/api/auth/login": {},
     "/api/auth/callback": {},
-    "/api/guilds/[guildId]/appeals": {},
-    "/api/guilds/[guildId]/features/[feature]": {},
-    "/api/guilds/[guildId]/bot-profile": {},
-    "/api/guilds/[guildId]/export": {},
     "/api/appeals/[guildId]": {},
-    "/api/guilds/[guildId]/permissions": {},
+    "/api/guilds/[guildId]/appeals": {},
+    "/api/guilds/[guildId]/bot-profile": {},
     "/api/guilds/[guildId]/embed-templates": {},
+    "/api/guilds/[guildId]/export": {},
     "/api/guilds/[guildId]/jobs": {},
+    "/api/guilds/[guildId]/features/[feature]": {},
+    "/api/health": {},
     "/api/guilds/[guildId]/clan": {},
-    "/api/guilds/[guildId]/users/[userId]": {},
     "/api/guilds/[guildId]": {},
-    "/api/health": {}
+    "/api/guilds/[guildId]/permissions": {},
+    "/api/guilds/[guildId]/users/[userId]": {}
   }
 }

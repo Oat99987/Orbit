@@ -134,6 +134,14 @@
       "namedRegex": "^/dashboard/(?<nxtPguildId>[^/]+?)/access(?:/)?$"
     },
     {
+      "page": "/dashboard/[guildId]/clan",
+      "regex": "^/dashboard/([^/]+?)/clan(?:/)?$",
+      "routeKeys": {
+        "nxtPguildId": "nxtPguildId"
+      },
+      "namedRegex": "^/dashboard/(?<nxtPguildId>[^/]+?)/clan(?:/)?$"
+    },
+    {
       "page": "/dashboard/[guildId]/commands",
       "regex": "^/dashboard/([^/]+?)/commands(?:/)?$",
       "routeKeys": {
