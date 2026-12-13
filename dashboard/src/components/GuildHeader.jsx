@@ -128,9 +128,11 @@ export function GuildHeader({ guildId, currentGuild, guilds, user }) {
             )}
             <span className="max-w-[7.5rem] truncate text-sm font-medium text-ink-700">{user.name}</span>
           </div>
-          <Link href="/api/auth/logout" className="btn-ghost px-2.5 text-sm" title="Sign out" aria-label="Sign out">
-            <IconLogout className="h-[18px] w-[18px]" />
-          </Link>
+          <form action="/api/auth/logout" method="post">
+            <button type="submit" className="btn-ghost px-2.5 text-sm" title="Sign out" aria-label="Sign out">
+              <IconLogout className="h-[18px] w-[18px]" />
+            </button>
+          </form>
         </div>
       </div>
     </header>

@@ -109,9 +109,9 @@ export default async function AppealPage({ params, searchParams }) {
               <IconLock className="mt-0.5 h-4 w-4 shrink-0" />
               <span>We request only your Discord identity. Your appeal and the staff response stay private.</span>
             </div>
-            <Link href={loginHref} className="btn-primary w-full justify-center py-3">
+            <a href={loginHref} className="btn-primary w-full justify-center py-3">
               Sign in with Discord <IconArrowRight className="h-4 w-4" />
-            </Link>
+            </a>
           </div>
         </section>
       </Shell>

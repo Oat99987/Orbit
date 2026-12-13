@@ -47,10 +47,12 @@ export default async function ServersPage({ searchParams }) {
                 {viewer.user.globalName || viewer.user.username}
               </span>
             </span>
-            <Link href="/api/auth/logout" className="btn-ghost px-3 text-sm">
-              <IconLogout className="h-4 w-4" />
-              <span className="hidden sm:inline">Sign out</span>
-            </Link>
+            <form action="/api/auth/logout" method="post">
+              <button type="submit" className="btn-ghost px-3 text-sm">
+                <IconLogout className="h-4 w-4" />
+                <span className="hidden sm:inline">Sign out</span>
+              </button>
+            </form>
           </div>
         </div>
       </header>
@@ -87,10 +89,10 @@ export default async function ServersPage({ searchParams }) {
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Orbit installed</p>
                 <p className="mt-0.5 text-2xl font-bold text-brand-200">{installed}</p>
               </div>
-              <Link href="/api/auth/login" className="btn-secondary self-end border-white/20 bg-white/10 text-white hover:bg-white/20 hover:text-white">
+              <a href="/api/auth/login" className="btn-secondary self-end border-white/20 bg-white/10 text-white hover:bg-white/20 hover:text-white">
                 <IconRefresh className="h-4 w-4" />
                 Refresh
-              </Link>
+              </a>
             </div>
           </div>
         </section>
@@ -105,10 +107,10 @@ export default async function ServersPage({ searchParams }) {
               You need <span className="font-medium text-ink-700">Manage Server</span> on a Discord server to configure Orbit.
               Create a server or ask an admin for permission, then refresh this page.
             </p>
-            <Link href="/api/auth/login" className="btn-primary mt-2">
+            <a href="/api/auth/login" className="btn-primary mt-2">
               <IconRefresh className="h-4 w-4" />
               Refresh server list
-            </Link>
+            </a>
           </div>
         ) : (
           <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
