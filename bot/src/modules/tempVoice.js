@@ -117,7 +117,6 @@ export default {
               cleanupTempChannel(ctx, guild, channel).catch((err) => ctx.logger.debug('Temp voice cleanup failed', err));
             }, 750);
             timer.unref?.();
-            ctx.timers.push(timer);
           }
         }
       }

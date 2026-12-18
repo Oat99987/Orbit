@@ -1,6 +1,8 @@
 import { MessageFlags } from 'discord.js';
 import { defineCommand } from '../core/commands.js';
 import { baseEmbed } from '../core/embeds.js';
+import { v2Message } from '../core/components.js';
+import { buildEmbedV2Container } from '../utils/embedV2.js';
 import { getChannel } from '../utils/discord.js';
 import { replyError, replySuccess } from '../utils/responses.js';
 
@@ -58,9 +60,20 @@ export default {
   jobs: {
     async send_embed(ctx, job, guild) {
       const payload = job.payload || {};
-      const channelId = payload.channelId || ctx.store.setting(guild.id, 'embeds', 'defaultChannelId');
+      const settings = ctx.store.ensure(guild.id).settings.embeds;
+      const channelId = payload.channelId || settings.defaultChannelId;
       const channel = await getChannel(guild, channelId);
       if (!channel?.isTextBased?.()) throw new Error('Embed destination channel is not configured or not text based');
+      const useV2 = typeof payload.componentsV2 === 'boolean' ? payload.componentsV2 : Boolean(settings.useComponentsV2);
+      if (useV2) {
+        const box = buildEmbedV2Container({
+          content: payload.content ? String(payload.content).slice(0, 2000) : '',
+          embeds: [payload.embed || payload],
+          defaultColor: settings.defaultColor || '#22D3EE',
+        });
+        await channel.send(v2Message(box));
+        return;
+      }
       const embed = embedFromJob(payload.embed || payload);
       await channel.send({
         content: payload.content ? String(payload.content).slice(0, 2000) : undefined,
@@ -84,7 +97,8 @@ export default {
           .addStringOption((o) => o.setName('fields').setDescription('Fields: Name: value | Name: value').setMaxLength(3000))
           .addStringOption((o) => o.setName('image').setDescription('Image URL'))
           .addStringOption((o) => o.setName('thumbnail').setDescription('Thumbnail URL'))
-          .addStringOption((o) => o.setName('footer').setDescription('Footer text').setMaxLength(2048)))
+          .addStringOption((o) => o.setName('footer').setDescription('Footer text').setMaxLength(2048))
+          .addBooleanOption((o) => o.setName('components_v2').setDescription('Render as a Components V2 container')))
         .addSubcommand((s) => s.setName('save').setDescription('Save an embed template')
           .addStringOption((o) => o.setName('name').setDescription('Template name').setRequired(true).setMaxLength(60))
           .addStringOption((o) => o.setName('title').setDescription('Title').setMaxLength(256))
@@ -141,8 +155,15 @@ export default {
           if (!values.title && !values.description && !values.fields) {
             return replyError(interaction, 'Provide at least a title, description or field.');
           }
-          await target.send({ embeds: [buildEmbed(values, { color: settings.defaultColor })] });
-          return replySuccess(interaction, `Embed sent to ${target}.`);
+          const embed = buildEmbed(values, { color: settings.defaultColor });
+          const useV2 = interaction.options.getBoolean('components_v2') ?? Boolean(settings.useComponentsV2);
+          if (useV2) {
+            const box = buildEmbedV2Container({ embeds: [embed.toJSON()], defaultColor: settings.defaultColor || '#22D3EE' });
+            await target.send(v2Message(box));
+          } else {
+            await target.send({ embeds: [embed] });
+          }
+          return replySuccess(interaction, `Embed sent to ${target}${useV2 ? ' as a Components V2 container' : ''}.`);
         }
 
         const name = interaction.options.getString('name', true);

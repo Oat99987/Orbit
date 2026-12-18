@@ -15,7 +15,6 @@ function queueRoles(ctx, member, roleIds, delaySeconds) {
   if (delaySeconds > 0) {
     const timer = setTimeout(apply, delaySeconds * 1000);
     timer.unref?.();
-    ctx.timers.push(timer);
   } else {
     apply();
   }

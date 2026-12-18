@@ -53,6 +53,20 @@ export function defaultGuild(guildId) {
       tempRoles: [],
       memberCounter: {},
       security: { lockdown: false, lockedChannels: [] },
+      raidProtection: {
+        active: false,
+        activeUntil: null,
+        triggeredAt: null,
+        totalRaids: 0,
+        lockdownChannels: [],
+        recentBlocks: [],
+      },
+      honeypot: { triggers: 0, recent: [] },
+      quarantine: { members: {} },
+      arrest: { members: {} },
+      hardmute: { members: {} },
+      joinGates: { pending: {} },
+      border: { counter: 0, applications: {}, cooldowns: {}, active: {} },
       verify: {},
       reactionRoles: [],
       info: {},
@@ -179,6 +193,19 @@ export function migrateGuild(raw, guildId) {
     );
   }
 
+  // Preserve pre-split servers that configured goodbye inside the welcome module.
+  const rawGoodbye = isPlainObject(raw.settings?.goodbye) ? raw.settings.goodbye : null;
+  const legacyWelcome = data.settings.welcome || {};
+  if (!rawGoodbye?.channelId && legacyWelcome.goodbyeChannelId) {
+    data.settings.goodbye.channelId = legacyWelcome.goodbyeChannelId;
+    if (!rawGoodbye?.message && legacyWelcome.goodbyeMessage) {
+      data.settings.goodbye.message = legacyWelcome.goodbyeMessage;
+    }
+    if (rawGoodbye?.enabled === undefined && legacyWelcome.goodbyeEnabled === false) {
+      data.settings.goodbye.enabled = false;
+    }
+  }
+
   data.permissions = fillDefaults(
     isPlainObject(raw.permissions) ? raw.permissions : {},
     base.permissions,
@@ -251,7 +278,19 @@ export function purgeUser(guild, userId) {
     Object.entries(guild.data.suggestions || {}).filter(([, s]) => s.userId !== userId),
   );
   guild.data.formResponses = (guild.data.formResponses || []).filter((r) => r.userId !== userId);
-  guild.data.jobs = (guild.data.jobs || []).filter((j) => j.payload?.userId !== userId);
+  guild.jobs = (guild.jobs || []).filter((j) => j.payload?.userId !== userId);
+  for (const domain of ['quarantine', 'arrest', 'hardmute', 'joinGates']) {
+    if (guild.data[domain]?.members?.[userId]) delete guild.data[domain].members[userId];
+    if (guild.data[domain]?.pending?.[userId]) delete guild.data[domain].pending[userId];
+  }
+  for (const [id, application] of Object.entries(guild.data.border?.applications || {})) {
+    if (application.userId === userId) delete guild.data.border.applications[id];
+  }
+  if (guild.data.border?.cooldowns) delete guild.data.border.cooldowns[userId];
+  if (guild.data.border?.active) delete guild.data.border.active[userId];
+  if (guild.data.honeypot?.recent) {
+    guild.data.honeypot.recent = guild.data.honeypot.recent.filter((entry) => entry.userId !== userId);
+  }
   for (const [id, rec] of Object.entries(guild.data.polls || {})) {
     if (rec.votes) delete rec.votes[userId];
   }

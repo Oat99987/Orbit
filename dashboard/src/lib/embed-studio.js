@@ -65,5 +65,7 @@ export function sanitizeStudioPayload(raw = {}) {
     .map(sanitizeStudioEmbed)
     .filter(Boolean)
     .slice(0, MAX_EMBEDS);
-  return { content, embeds };
+  const payload = { content, embeds };
+  if (typeof raw.componentsV2 === 'boolean') payload.componentsV2 = raw.componentsV2;
+  return payload;
 }

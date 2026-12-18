@@ -86,14 +86,14 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 orbit/
 ├─ packages/shared/          # schema, feature registry, storage, cards, time/level helpers
-│  ├─ src/features.js        # the 35-feature registry that drives bot + dashboard
+│  ├─ src/features.js        # the 53-feature registry that drives bot + dashboard
 │  ├─ src/schema.js          # guild record shape, defaults, migrations, per-user helpers
 │  ├─ src/storage/           # GuildStore, SQLite mirror, integrity checker
 │  └─ test/                  # node:test storage suite
 ├─ bot/
 │  └─ src/
 │     ├─ core/               # client, boot, command dispatch, permissions, embeds
-│     ├─ modules/            # 35 feature modules (commands/events/jobs/interactions)
+│     ├─ modules/            # 53 feature modules (commands/events/jobs/interactions)
 │     ├─ jobs/               # scheduler and command catalog writer
 │     └─ utils/              # moderation, logging, XP, response helpers
 ├─ dashboard/
@@ -108,13 +108,13 @@ orbit/
 
 ## Features
 
-All 45 modules are independently toggleable. Settings are validated against the descriptors in
+All 53 modules are independently toggleable. Settings are validated against the descriptors in
 `packages/shared/src/features.js`, so the dashboard forms and commands always agree.
 
 | Category | Modules |
 | --- | --- |
-| **Moderation** | Moderation, Case History, Appeals, Moderation DMs, Auto Moderation, Security, Verification |
-| **Welcome & Community** | Welcome & Goodbye, Greet Messages, Reaction Roles, Auto Roles, Information Channel, Invite Tracking, AFK Status |
+| **Moderation** | Moderation, Case History, Appeals, Moderation DMs, Auto Moderation, Security, Verification, Honeypot Channel, Quarantine, Arrest, Hardmute, Raid Protection, Join Gates |
+| **Welcome & Community** | Better Welcoming, Better Goodbye, Greet Messages, Reaction Roles, Auto Roles, Information Channel, Invite Tracking, AFK Status, Border Entry |
 | **Engagement** | Levels & XP, Clan & Ranks, Achievements, Starboard, Economy, Polls, Giveaways, Birthdays, Suggestions, Boost Messages & Roles |
 | **Support** | Ticketing, Forms, Temporary Voice |
 | **Automation & Tools** | Auto Responder, Temporary Roles, Member Counter, Automations, Prefix Commands, Custom Commands, Embed Builder, Embed Studio, Bot Profile, Sticky Messages, Tags, Reminders, Emoji Builder, Backups |
@@ -132,8 +132,18 @@ Highlights:
 - **Bot Profile**: server admins can upload a per-server avatar, banner, nickname and bio for the bot
   right from the dashboard. Images are resized in the browser and applied with Discord's per-guild
   member profile API.
-- Embed builders with colour fields, image/thumbnail URLs and live Discord-style previews.
-- Welcome and rank cards generated as SVG → PNG with `sharp` (no native canvas dependency).
+- **Honeypot, Quarantine, Arrest and Hardmute**: trap channel with staff alerts, plus layered member
+  detention tools (quarantine hides channels, arrest restricts members to a jail channel, hardmute
+  strips roles and blocks messaging) with automatic expiry and role restoration.
+- **Raid Protection and Join Gates**: rolling join-rate raid detection with lockdown/auto-lift and
+  young-account screening, plus button, rules or quiz join gates with pending/member role swaps.
+- **Border Entry**: members apply from a border panel, answer questions in configured question
+  channels, and staff approve or deny in a separate review channel with Components V2 cards.
+- **Better Welcoming / Better Goodbye / Information Channel**: plain text, embed or Components V2
+  containers with generated SVG→PNG welcome, goodbye and info banners.
+- Embed builders with colour fields, image/thumbnail URLs, Components V2 output and live
+  Discord-style previews.
+- Welcome, goodbye, border and rank cards generated as SVG → PNG with `sharp` (no native canvas dependency).
 - Scheduled reminders, poll/giveaway endings, birthday rolls, backups and dashboard actions are
   persisted as jobs and survive restarts.
 - Every command has a help entry and autocomplete where it makes sense.

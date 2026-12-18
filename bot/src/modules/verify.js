@@ -3,6 +3,7 @@ import { defineCommand } from '../core/commands.js';
 import { baseEmbed } from '../core/embeds.js';
 import { getChannel } from '../utils/discord.js';
 import { replyError, replySuccess } from '../utils/responses.js';
+import { pruneOlderThan } from '../utils/memory.js';
 
 const pendingCaptchas = new Map();
 
@@ -76,6 +77,9 @@ export default {
       const verify = data.data.verify;
       if (verify?.mode === 'captcha') {
         const code = makeCode(data.settings.verify.captchaLength || 5);
+        if (pendingCaptchas.size > 5000) {
+          pruneOlderThan(pendingCaptchas, Date.now(), (value) => value?.expires);
+        }
         pendingCaptchas.set(`${interaction.guildId}:${interaction.user.id}`, { code, expires: Date.now() + 5 * 60000 });
         const modal = new ModalBuilder().setCustomId('verify:submit').setTitle('Verification');
         modal.addComponents(new ActionRowBuilder().addComponents(

@@ -142,7 +142,8 @@ action.
 ```
 
 Known job types: `reminder_deliver`, `poll_end`, `giveaway_end`, `info_update`, `backup_create`,
-`restore_backup`, `send_embed`. Dashboard-created jobs are restricted to the last three by
+`restore_backup`, `send_embed`, `send_embed_studio`, `joingate_kick`, `quarantine_release`,
+`arrest_release`, `hardmute_release`. Dashboard-created jobs are restricted by the jobs route at
 `dashboard/src/app/api/guilds/[guildId]/jobs/route.js`. The scheduler in
 `bot/src/jobs/scheduler.js` dispatches `type` to a module handler, retries with backoff, and marks
 the job done or failed.

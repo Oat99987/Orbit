@@ -106,6 +106,7 @@ function readImport(raw, color) {
   return {
     content: typeof data?.content === 'string' ? data.content : '',
     embeds: embeds.slice(0, MAX_EMBEDS).map((embed) => normaliseEmbed(embed, color)),
+    componentsV2: typeof data?.componentsV2 === 'boolean' ? data.componentsV2 : undefined,
   };
 }
 
@@ -314,12 +315,13 @@ function EmbedEditor({ embed, onChange, onRemove, onDuplicate, onMove, index, to
   );
 }
 
-export default function EmbedStudio({ guildId, channels = [], defaultChannelId, defaultColor, initialTemplates = [] }) {
+export default function EmbedStudio({ guildId, channels = [], defaultChannelId, defaultColor, defaultComponentsV2 = false, initialTemplates = [] }) {
   const { toast } = useToast();
   const [channelId, setChannelId] = useState(defaultChannelId || channels[0]?.id || '');
   const [messageId, setMessageId] = useState('');
   const [content, setContent] = useState('');
   const [embeds, setEmbeds] = useState(() => [emptyEmbed(defaultColor)]);
+  const [componentsV2, setComponentsV2] = useState(Boolean(defaultComponentsV2));
   const [templates, setTemplates] = useState(initialTemplates);
   const [templateId, setTemplateId] = useState('');
   const [templateName, setTemplateName] = useState('');
@@ -343,6 +345,7 @@ export default function EmbedStudio({ guildId, channels = [], defaultChannelId, 
         setEmbeds(draft.embeds.slice(0, MAX_EMBEDS).map((embed) => normaliseEmbed(embed, defaultColor)));
       }
       if (draft?.channelId) setChannelId(draft.channelId);
+      if (typeof draft?.componentsV2 === 'boolean') setComponentsV2(draft.componentsV2);
       setRestored(true);
     } catch {
       /* ignore a corrupt draft */
@@ -357,6 +360,7 @@ export default function EmbedStudio({ guildId, channels = [], defaultChannelId, 
         localStorage.setItem(draftKey, JSON.stringify({
           channelId,
           content,
+          componentsV2,
           embeds: embeds.map((embed) => ({ ...embed, uid: undefined })),
         }));
       } catch {
@@ -364,12 +368,13 @@ export default function EmbedStudio({ guildId, channels = [], defaultChannelId, 
       }
     }, 500);
     return () => clearTimeout(timer);
-  }, [channelId, content, embeds, draftKey]);
+  }, [channelId, content, componentsV2, embeds, draftKey]);
 
   const payload = useMemo(() => ({
     content,
     embeds: embeds.map(cleanEmbed).filter((embed) => Object.keys(embed).length),
-  }), [content, embeds]);
+    componentsV2: Boolean(componentsV2),
+  }), [content, componentsV2, embeds]);
 
   const updateEmbed = useCallback((index, next) => {
     setEmbeds((current) => current.map((embed, i) => (i === index ? next : embed)));
@@ -416,6 +421,7 @@ export default function EmbedStudio({ guildId, channels = [], defaultChannelId, 
       const parsed = JSON.parse(jsonText);
       const imported = readImport(parsed, defaultColor);
       setContent(imported.content);
+      if (typeof imported.componentsV2 === 'boolean') setComponentsV2(imported.componentsV2);
       setEmbeds(imported.embeds.length ? imported.embeds : [emptyEmbed(defaultColor)]);
       setJsonError('');
       setTab('visual');
@@ -449,6 +455,7 @@ export default function EmbedStudio({ guildId, channels = [], defaultChannelId, 
             messageId: messageId.trim() || undefined,
             content: payload.content,
             embeds: payload.embeds,
+            componentsV2: payload.componentsV2,
           },
         }),
       });
@@ -506,6 +513,7 @@ export default function EmbedStudio({ guildId, channels = [], defaultChannelId, 
     setTemplateName(template.name);
     const imported = readImport(template.payload, defaultColor);
     setContent(imported.content);
+    setComponentsV2(typeof imported.componentsV2 === 'boolean' ? imported.componentsV2 : Boolean(defaultComponentsV2));
     setEmbeds(imported.embeds.length ? imported.embeds : [emptyEmbed(defaultColor)]);
     setRestored(false);
     toast(`Loaded “${template.name}”.`);
@@ -514,6 +522,7 @@ export default function EmbedStudio({ guildId, channels = [], defaultChannelId, 
   function reset() {
     setContent('');
     setEmbeds([emptyEmbed(defaultColor)]);
+    setComponentsV2(Boolean(defaultComponentsV2));
     setMessageId('');
     setTemplateId('');
     setTemplateName('');
@@ -574,6 +583,21 @@ export default function EmbedStudio({ guildId, channels = [], defaultChannelId, 
             <textarea rows={2} className="input mt-1.5 resize-y" value={content} maxLength={2000} placeholder="Optional text above the embeds." onChange={(event) => setContent(event.target.value)} />
             <p className="help">{content.length}/2000 characters.</p>
           </div>
+
+          <label className="flex items-start gap-2.5 rounded-xl border border-ink-200 bg-ink-50/60 p-3 text-xs leading-relaxed text-ink-600">
+            <input
+              type="checkbox"
+              className="mt-0.5 h-4 w-4 cursor-pointer accent-brand-600"
+              checked={componentsV2}
+              onChange={(event) => setComponentsV2(event.target.checked)}
+            />
+            <span>
+              <span className="font-semibold text-ink-800">Send as a Components V2 container</span>
+              <span className="block text-ink-500">
+                Renders the content and embeds inside a modern container with an accent colour instead of a classic embed message.
+              </span>
+            </span>
+          </label>
 
           <div className="flex items-center justify-between">
             <div className="flex rounded-xl border border-ink-200 bg-white p-1 text-xs font-semibold">

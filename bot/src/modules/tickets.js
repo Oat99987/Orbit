@@ -178,7 +178,6 @@ async function closeTicket(ctx, interaction, ticket, reason = 'No reason provide
     interaction.channel?.delete(`Ticket closed by ${interaction.user.tag}`).catch(() => {});
   }, 5000);
   timer.unref?.();
-  ctx.timers.push(timer);
   return null;
 }
 

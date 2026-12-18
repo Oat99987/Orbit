@@ -22,7 +22,7 @@ async function queueJob(guildId, type, payload) {
   return data;
 }
 
-function EmbedComposer({ guildId, channels, defaultChannelId, defaultColor }) {
+function EmbedComposer({ guildId, channels, defaultChannelId, defaultColor, defaultComponentsV2 = false }) {
   const { toast } = useToast();
   const [channelId, setChannelId] = useState(defaultChannelId || channels[0]?.id || '');
   const [title, setTitle] = useState('');
@@ -32,6 +32,7 @@ function EmbedComposer({ guildId, channels, defaultChannelId, defaultColor }) {
   const [image, setImage] = useState('');
   const [thumbnail, setThumbnail] = useState('');
   const [footer, setFooter] = useState('');
+  const [componentsV2, setComponentsV2] = useState(Boolean(defaultComponentsV2));
   const [sending, setSending] = useState(false);
 
   const preview = useMemo(() => ({ title, description, color, fields, image, thumbnail, footer }), [title, description, color, fields, image, thumbnail, footer]);
@@ -64,6 +65,7 @@ function EmbedComposer({ guildId, channels, defaultChannelId, defaultColor }) {
 
       await queueJob(guildId, 'send_embed', {
         channelId,
+        componentsV2: Boolean(componentsV2),
         embed: {
           title: title || undefined,
           description: description || undefined,
@@ -160,6 +162,21 @@ function EmbedComposer({ guildId, channels, defaultChannelId, defaultColor }) {
               <input id="embed-thumbnail" className="input mt-1.5" value={thumbnail} onChange={(event) => setThumbnail(event.target.value)} placeholder="https://…" />
             </div>
           </div>
+
+          <label className="flex items-start gap-2.5 rounded-xl border border-ink-200 bg-ink-50/60 p-3 text-xs leading-relaxed text-ink-600">
+            <input
+              type="checkbox"
+              className="mt-0.5 h-4 w-4 cursor-pointer accent-brand-600"
+              checked={componentsV2}
+              onChange={(event) => setComponentsV2(event.target.checked)}
+            />
+            <span>
+              <span className="font-semibold text-ink-800">Send as a Components V2 container</span>
+              <span className="block text-ink-500">
+                Renders the embed inside a modern accent-coloured container instead of a classic embed.
+              </span>
+            </span>
+          </label>
 
           <button type="button" className="btn-primary w-full" disabled={sending} onClick={send}>
             {sending ? 'Queuing…' : 'Send embed'}
@@ -308,6 +325,7 @@ export function FeatureTools({ featureKey, guildId, channels = [], roles = [], b
         channels={channels}
         defaultChannelId={settings.defaultChannelId}
         defaultColor={settings.defaultColor}
+        defaultComponentsV2={Boolean(settings.useComponentsV2)}
         initialTemplates={embedTemplates}
       />
     )
@@ -318,6 +336,7 @@ export function FeatureTools({ featureKey, guildId, channels = [], roles = [], b
           channels={channels}
           defaultChannelId={settings.defaultChannelId}
           defaultColor={settings.defaultColor}
+          defaultComponentsV2={Boolean(settings.useComponentsV2)}
         />
       )
       : featureKey === 'backups'

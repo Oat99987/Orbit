@@ -8,6 +8,7 @@ import {
 } from './session-store.js';
 
 const DEV_SECRET = 'orbit-development-session-secret-please-replace-me-0001';
+const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
 
 const dashboardUrl = process.env.DASHBOARD_URL || '';
 const cookieSecureOverride = (process.env.COOKIE_SECURE || '').toLowerCase();
@@ -33,12 +34,13 @@ const useSecureCookies = cookieSecureOverride === 'true'
 export const sessionOptions = {
   cookieName: 'orbit_dashboard_session',
   password: process.env.SESSION_SECRET || DEV_SECRET,
-  ttl: 60 * 60 * 24 * 7, // one week
+  ttl: SESSION_TTL_SECONDS,
   cookieOptions: {
     secure: useSecureCookies,
     httpOnly: true,
     sameSite: 'lax',
     path: '/',
+    maxAge: SESSION_TTL_SECONDS - 60,
   },
 };
 

@@ -1,4 +1,4 @@
-import { Client, GatewayIntentBits, Partials, ActivityType } from 'discord.js';
+import { Client, GatewayIntentBits, Options, Partials, ActivityType } from 'discord.js';
 import { GuildStore, createLogger } from '@orbit/shared';
 import { config } from './config.js';
 import { loadModules } from './modules.js';
@@ -33,6 +33,20 @@ export async function boot() {
   const client = new Client({
     intents: INTENTS,
     partials: [Partials.Channel, Partials.Message, Partials.Reaction, Partials.User, Partials.GuildMember],
+    // Keep the caches modules rely on (guilds, channels, roles, members,
+    // presences) but cap the ones that otherwise grow with chat volume or
+    // server invite churn. Messages are still fetched on demand.
+    makeCache: Options.cacheWithLimits({
+      ...Options.DefaultMakeCacheSettings,
+      MessageManager: 50,
+      ReactionUserManager: 100,
+      GuildInviteManager: 100,
+    }),
+    sweepers: {
+      ...Options.DefaultSweeperSettings,
+      messages: { interval: 300, lifetime: 900 },
+      invites: { interval: 3600, lifetime: 3600 },
+    },
   });
 
   const ctx = {
@@ -41,7 +55,6 @@ export async function boot() {
     config,
     logger,
     startedAt: Date.now(),
-    timers: [],
   };
 
   await loadModules(ctx);

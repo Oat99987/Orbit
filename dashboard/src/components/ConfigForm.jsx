@@ -237,7 +237,7 @@ export function ConfigForm({
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const showPreview = ['welcome', 'levels', 'embeds', 'infoChannel'].includes(feature.key);
+  const showPreview = ['welcome', 'goodbye', 'border', 'levels', 'embeds', 'infoChannel'].includes(feature.key);
   const previewValues = useMemo(() => ({ ...values }), [values]);
   const hasSettings = feature.settings.length > 0;
 

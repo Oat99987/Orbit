@@ -4,6 +4,7 @@ import { baseEmbed } from '../core/embeds.js';
 import { createCase } from '../utils/moderation.js';
 import { getChannel } from '../utils/discord.js';
 import { replyError, replySuccess } from '../utils/responses.js';
+import { pruneOlderThan, pruneWindows } from '../utils/memory.js';
 
 const joinWindows = new Map();
 const nukeWindows = new Map();
@@ -46,6 +47,8 @@ export default {
   key: 'security',
   events: {
     async guildMemberAdd(ctx, member) {
+      // Raid Protection owns join-rate and account-age screening when enabled.
+      if (ctx.store.isEnabled(member.guild.id, 'raidProtection')) return;
       const settings = ctx.store.ensure(member.guild.id).settings.security;
       const now = Date.now();
 
@@ -69,10 +72,12 @@ export default {
       if (settings.antiRaid) {
         const windowMs = (settings.joinRateWindowSeconds || 60) * 1000;
         const key = member.guild.id;
+        if (joinWindows.size > 1000) pruneWindows(joinWindows, now - Math.max(windowMs, 60000));
         const hits = (joinWindows.get(key) || []).filter((t) => now - t < windowMs);
         hits.push(now);
         joinWindows.set(key, hits);
         if (hits.length >= (settings.joinRateCount || 8)) {
+          if (raidCooldowns.size > 1000) pruneOlderThan(raidCooldowns, now - 120000);
           if (now - (raidCooldowns.get(key) || 0) > 120000) {
             raidCooldowns.set(key, now);
             await alert(ctx, member.guild, 'Possible raid detected', `**${hits.length}** joins in ${Math.round(windowMs / 1000)}s. Applying **${settings.raidAction}**.`);
@@ -98,6 +103,7 @@ export default {
       const key = `${guild.id}:${entry.executorId}`;
       const now = Date.now();
       const windowMs = (settings.nukeWindowSeconds || 60) * 1000;
+      if (nukeWindows.size > 1000) pruneWindows(nukeWindows, now - Math.max(windowMs, 60000));
       const hits = (nukeWindows.get(key) || []).filter((t) => now - t < windowMs);
       hits.push(now);
       nukeWindows.set(key, hits);

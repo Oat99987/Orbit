@@ -65,18 +65,25 @@ export async function POST(request, context) {
     if (!embed.title && !embed.description && !embed.fields?.length) {
       return badRequest('Add a title, description or at least one field.');
     }
-    payload = { channelId, embed };
+    const componentsV2 = typeof body.payload?.componentsV2 === 'boolean' ? body.payload.componentsV2 : undefined;
+    payload = { channelId, embed, ...(componentsV2 === undefined ? {} : { componentsV2 }) };
   } else if (type === 'send_embed_studio') {
     const channelId = String(body.payload?.channelId || '');
     if (!/^\d{5,25}$/.test(channelId)) return badRequest('Choose a valid channel.');
     const messageIdRaw = String(body.payload?.messageId || '');
     const messageId = messageIdRaw ? messageIdRaw : undefined;
     if (messageId && !/^\d{5,25}$/.test(messageId)) return badRequest('That message ID is not valid.');
-    const { content, embeds } = sanitizeStudioPayload(body.payload);
+    const { content, embeds, componentsV2 } = sanitizeStudioPayload(body.payload);
     if (!content && !embeds.length) {
       return badRequest('Add message content or at least one embed.');
     }
-    payload = { channelId, content, embeds, messageId };
+    payload = {
+      channelId,
+      content,
+      embeds,
+      messageId,
+      ...(componentsV2 === undefined ? {} : { componentsV2 }),
+    };
   } else if (type === 'backup_create') {
     payload = { kind: 'manual', createdBy: auth.viewer.user.id };
   } else if (type === 'restore_backup') {

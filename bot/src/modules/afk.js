@@ -1,6 +1,7 @@
 import { MessageFlags } from 'discord.js';
 import { defineCommand } from '../core/commands.js';
 import { replySuccess } from '../utils/responses.js';
+import { pruneOlderThan } from '../utils/memory.js';
 
 const mentionReplies = new Map();
 
@@ -59,7 +60,9 @@ export default {
 
       const cooldownMs = Math.max(0, Number(settings.replyCooldownMinutes) || 0) * 60000;
       const now = Date.now();
+      if (mentionReplies.size > 5000) pruneOlderThan(mentionReplies, now - Math.max(cooldownMs, 3600000));
       const fresh = mentioned.filter(({ user }) => {
+        if (cooldownMs <= 0) return true;
         const key = mentionCooldownKey(message.guild.id, user.id, message.author.id);
         if (now - (mentionReplies.get(key) || 0) < cooldownMs) return false;
         mentionReplies.set(key, now);

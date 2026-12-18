@@ -10,4 +10,4 @@ export * from './util/levels.js';
 export * from './util/placeholders.js';
 export * from './appeals.js';
 export * from './clan.js';
-export { renderWelcomeCard, renderRankCard, resizeEmoji } from './util/cards.js';
+export { renderWelcomeCard, renderInfoCard, renderRankCard, resizeEmoji } from './util/cards.js';

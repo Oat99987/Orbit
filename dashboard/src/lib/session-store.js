@@ -19,7 +19,7 @@ import { resolveDataDir } from './store.js';
  * is still opening.
  */
 
-const TTL_MS = 60 * 60 * 24 * 7 * 1000; // one week, matches the cookie ttl
+const TTL_MS = 60 * 60 * 24 * 30 * 1000; // 30 days, matches the cookie ttl
 const MAX_SESSIONS = 10_000;
 const FILE_NAME = 'dashboard-sessions.json';
 

@@ -3,6 +3,7 @@ import { defineCommand } from '../core/commands.js';
 import { baseEmbed, addFields } from '../core/embeds.js';
 import { createCase } from '../utils/moderation.js';
 import { getChannel } from '../utils/discord.js';
+import { pruneOlderThan, pruneWindows } from '../utils/memory.js';
 
 const INVITE_RE = /(?:discord\.(?:gg|com\/invite|me)\/)[\w-]+/i;
 const LINK_RE = /https?:\/\/[^\s]+/i;
@@ -24,11 +25,13 @@ function spamLimiter(ctx) {
 function checkSpam(ctx, message, settings) {
   const windowMs = (settings.spamWindowSeconds || 5) * 1000;
   const threshold = settings.spamThreshold || 5;
-  const key = `${message.guild.id}:${message.author.id}`;
   const now = Date.now();
-  const hits = (spamLimiter(ctx).get(key) || []).filter((t) => now - t < windowMs);
+  const limiter = spamLimiter(ctx);
+  if (limiter.size > 5000) pruneWindows(limiter, now - Math.max(windowMs, 60000));
+  const key = `${message.guild.id}:${message.author.id}`;
+  const hits = (limiter.get(key) || []).filter((t) => now - t < windowMs);
   hits.push(now);
-  spamLimiter(ctx).set(key, hits);
+  limiter.set(key, hits);
   return hits.length >= threshold;
 }
 
@@ -61,6 +64,7 @@ async function applyAction(ctx, message, filter, settings) {
   const dedupeKey = `${message.guild.id}:${message.author.id}:${filter}`;
   const now = Date.now();
   if (now - (recentActions.get(dedupeKey) || 0) < 8000) return;
+  if (recentActions.size > 5000) pruneOlderThan(recentActions, now - 60000);
   recentActions.set(dedupeKey, now);
 
   const member = message.member;

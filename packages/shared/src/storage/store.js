@@ -395,6 +395,7 @@ export class GuildStore extends EventEmitter {
     this.cache.set(guildId, parsed);
     this.#recordMtime(guildId, fs.statSync(file).mtimeMs);
     this.recoveryLog.push({ guildId, reason: 'manual-restore', at: Date.now() });
+    if (this.recoveryLog.length > 200) this.recoveryLog = this.recoveryLog.slice(-200);
     this.recordAudit(guildId, 'recovery', 'Manual restore from SQLite mirror');
     this.#mirror(parsed);
     return parsed;
@@ -780,6 +781,7 @@ export class GuildStore extends EventEmitter {
         this.cache.set(row.id, restored);
         this.#recordMtime(row.id, (await fsp.stat(file)).mtimeMs);
         this.recoveryLog.push({ guildId: row.id, reason, at: Date.now() });
+        if (this.recoveryLog.length > 200) this.recoveryLog = this.recoveryLog.slice(-200);
         this.logger.warn(`Recovered guild ${row.id} from SQLite (${reason})`);
         this.recordAudit(row.id, 'recovery', `Restored JSON from SQLite mirror (${reason})`);
         try {
@@ -797,6 +799,7 @@ export class GuildStore extends EventEmitter {
           await this.#writeAtomic(file, JSON.stringify(newer, null, 2));
           migrated = newer;
           this.recoveryLog.push({ guildId: row.id, reason: 'sqlite-newer', at: Date.now() });
+          if (this.recoveryLog.length > 200) this.recoveryLog = this.recoveryLog.slice(-200);
           this.logger.warn(`SQLite mirror was newer than JSON for guild ${row.id}; restored it`);
           this.recordAudit(row.id, 'recovery', 'SQLite mirror was newer; JSON restored from mirror');
         } catch (err) {

@@ -54,6 +54,9 @@ DISCORD_REQUEST_TIMEOUT_MS=12000
 DISCORD_DEBUG=0
 ```
 
+Dashboard sessions persist for 30 days. Keep `SESSION_SECRET` unchanged and
+`DATA_DIR` on persistent storage across restarts so existing sessions remain valid.
+
 Rules for `DASHBOARD_URL`:
 
 - Set `DASHBOARD_URL=https://orbitbot.wispbyte.org` (not `http://...`).
@@ -106,7 +109,7 @@ copy an HTTP backend port into the OAuth URI.
 
    ```text
    [host] starting dashboard on port 17433 and the bot
-   [bot] Loaded 36 modules, 57 commands, ...
+   [bot] Loaded 53 modules, ...
    [bot] Logged in as Orbit#...
    [dashboard] Ready in ...
    ```

@@ -60,7 +60,6 @@ export default {
       }, cooldown - elapsed);
       timer.unref?.();
       ctx.stickyTimers.set(key, timer);
-      ctx.timers.push(timer);
     },
   },
   commands: [

@@ -5,14 +5,22 @@ import modDm from './modDm.js';
 import automod from './automod.js';
 import security from './security.js';
 import verify from './verify.js';
+import honeypot from './honeypot.js';
+import quarantine from './quarantine.js';
+import arrest from './arrest.js';
+import hardmute from './hardmute.js';
+import raidProtection from './raidProtection.js';
+import joinGates from './joinGates.js';
 
 import welcome from './welcome.js';
+import goodbye from './goodbye.js';
 import greet from './greet.js';
 import reactionRoles from './reactionRoles.js';
 import autoRoles from './autoRoles.js';
 import infoChannel from './infoChannel.js';
 import invites from './invites.js';
 import afk from './afk.js';
+import border from './border.js';
 
 import levels from './levels.js';
 import clan from './clan.js';
@@ -64,15 +72,23 @@ export const modules = [
   automod,
   security,
   verify,
+  honeypot,
+  quarantine,
+  arrest,
+  hardmute,
+  raidProtection,
+  joinGates,
 
   // Welcome & Community
   welcome,
+  goodbye,
   greet,
   reactionRoles,
   autoRoles,
   infoChannel,
   invites,
   afk,
+  border,
 
   // Engagement
   levels,

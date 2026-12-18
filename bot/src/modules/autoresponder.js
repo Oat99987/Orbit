@@ -3,6 +3,7 @@ import { defineCommand } from '../core/commands.js';
 import { hasPermission } from '../core/permissions.js';
 import { baseEmbed, truncate } from '../core/embeds.js';
 import { replyError, replySuccess } from '../utils/responses.js';
+import { pruneOlderThan } from '../utils/memory.js';
 
 const MAX_RULES = 100;
 const cooldowns = new Map();
@@ -44,6 +45,7 @@ export default {
       const maxReplies = Math.max(1, Math.min(5, Number(settings.maxRepliesPerMessage) || 1));
       const cooldownMs = Math.max(0, Number(settings.cooldownSeconds) || 0) * 1000;
       const now = Date.now();
+      if (cooldowns.size > 5000) pruneOlderThan(cooldowns, now - Math.max(cooldownMs, 3600000));
       let sent = 0;
 
       for (const rule of rules) {
@@ -53,7 +55,7 @@ export default {
 
         const key = cooldownKey(message.guild.id, message.author.id, rule.id);
         if (now - (cooldowns.get(key) || 0) < cooldownMs) continue;
-        cooldowns.set(key, now);
+        if (cooldownMs > 0) cooldowns.set(key, now);
 
         const output = applyPlaceholders(rule.response, {
           user: message.author,

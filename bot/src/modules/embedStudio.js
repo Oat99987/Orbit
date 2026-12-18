@@ -1,6 +1,8 @@
 import { EmbedBuilder, MessageFlags } from 'discord.js';
 import { defineCommand } from '../core/commands.js';
 import { resolveColor } from '../core/embeds.js';
+import { v2Message } from '../core/components.js';
+import { buildEmbedV2Container } from '../utils/embedV2.js';
 import { getChannel } from '../utils/discord.js';
 import { replyError, replySuccess } from '../utils/responses.js';
 
@@ -119,17 +121,38 @@ function findTemplate(templates, name) {
   ));
 }
 
+function prefersV2(payload, settings) {
+  return typeof payload.componentsV2 === 'boolean' ? payload.componentsV2 : Boolean(settings.useComponentsV2);
+}
+
+function buildV2Payload(payload, defaultColor, { ephemeral = false } = {}) {
+  const content = String(payload.content || '').slice(0, MAX_CONTENT);
+  const embeds = Array.isArray(payload.embeds) ? payload.embeds.filter((embed) => embed && typeof embed === 'object').slice(0, MAX_EMBEDS) : [];
+  if (!content.trim() && !embeds.length) throw new Error('Add message content or at least one embed.');
+  const box = buildEmbedV2Container({ content, embeds, defaultColor });
+  return v2Message(box, { ephemeral });
+}
+
 export default {
   key: 'embedStudio',
   jobs: {
     async send_embed_studio(ctx, job, guild) {
       const payload = job.payload || {};
-      const settings = ctx.store.setting(guild.id, 'embedStudio', 'defaultChannelId', null);
-      const channelId = payload.channelId || settings;
+      const settings = ctx.store.ensure(guild.id).settings.embedStudio;
+      const channelId = payload.channelId || settings.defaultChannelId;
       const channel = await getChannel(guild, channelId);
       if (!channel?.isTextBased?.()) throw new Error('Embed Studio destination channel is not configured or not text based');
 
-      const body = buildStudioMessage(payload, ctx.store.setting(guild.id, 'embedStudio', 'defaultColor', '#22D3EE'));
+      let body;
+      if (prefersV2(payload, settings)) {
+        try {
+          body = buildV2Payload(payload, settings.defaultColor || '#22D3EE');
+        } catch (error) {
+          throw new Error(error.message);
+        }
+      } else {
+        body = buildStudioMessage(payload, settings.defaultColor || '#22D3EE');
+      }
       if (payload.messageId) {
         const message = await channel.messages.fetch(String(payload.messageId)).catch(() => null);
         if (!message) throw new Error('The message to edit no longer exists in that channel');
@@ -193,13 +216,20 @@ export default {
         }
 
         let body;
+        const useV2 = prefersV2(template.payload || {}, settings);
         try {
-          body = buildStudioMessage(template.payload || {}, settings.defaultColor || '#22D3EE');
+          body = useV2
+            ? buildV2Payload({ ...(template.payload || {}), messageId: undefined }, settings.defaultColor || '#22D3EE', { ephemeral: Boolean(settings.ephemeralPreview) })
+            : buildStudioMessage(template.payload || {}, settings.defaultColor || '#22D3EE');
         } catch (error) {
           return replyError(interaction, error.message);
         }
 
         if (sub === 'preview') {
+          if (useV2) {
+            body.flags = MessageFlags.IsComponentsV2 | (settings.ephemeralPreview ? MessageFlags.Ephemeral : 0);
+            return interaction.reply(body);
+          }
           return interaction.reply({
             content: body.content,
             embeds: body.embeds,
@@ -210,6 +240,7 @@ export default {
         const channel = interaction.options.getChannel('channel') || interaction.channel;
         const target = await getChannel(interaction.guild, channel.id);
         if (!target?.isTextBased?.()) return replyError(interaction, 'That channel cannot receive messages.');
+        if (useV2) body.flags = MessageFlags.IsComponentsV2;
         await target.send(body);
         return replySuccess(interaction, `Sent **${template.name}** to ${target}.`);
       },

@@ -125,6 +125,47 @@ export async function renderRankCard({
   return png(svg);
 }
 
+/** Render an information-channel banner card as a PNG (SVG under the hood). */
+export async function renderInfoCard({
+  title = 'Server Information',
+  subtitle = '',
+  guildName = 'Our Server',
+  content = '',
+  accent = '#22D3EE',
+  background = '#0F172A',
+  width = 1000,
+  height = 260,
+} = {}) {
+  const safeTitle = escapeXml(title);
+  const safeSubtitle = escapeXml(subtitle);
+  const safeGuild = escapeXml(guildName);
+  const preview = escapeXml(String(content || '').replace(/\s+/g, ' ').slice(0, 110));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="${background}" />
+      <stop offset="100%" stop-color="#050B14" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="${accent}" />
+      <stop offset="100%" stop-color="#67E8F9" />
+    </linearGradient>
+  </defs>
+  <rect width="${width}" height="${height}" rx="26" fill="url(#bg)" />
+  <circle cx="${width - 70}" cy="30" r="160" fill="${accent}" opacity="0.12" />
+  <circle cx="${width - 240}" cy="${height + 50}" r="150" fill="${accent}" opacity="0.07" />
+  <rect x="0" y="0" width="10" height="${height}" rx="5" fill="url(#accent)" />
+  <circle cx="110" cy="112" r="46" fill="${accent}" opacity="0.18" />
+  <circle cx="110" cy="112" r="54" fill="none" stroke="${accent}" stroke-width="3" opacity="0.8" />
+  <text x="110" y="126" text-anchor="middle" font-family="${FONT}" font-size="42" font-weight="700" fill="${accent}">i</text>
+  <text x="200" y="92" font-family="${FONT}" font-size="22" font-weight="600" fill="${accent}" letter-spacing="2">${safeSubtitle || safeGuild}</text>
+  <text x="200" y="142" font-family="${FONT}" font-size="42" font-weight="700" fill="#F8FAFC">${safeTitle}</text>
+  <text x="200" y="184" font-family="${FONT}" font-size="19" fill="#94A3B8">${preview}</text>
+  <text x="200" y="222" font-family="${FONT}" font-size="15" fill="#64748B">${safeGuild}</text>
+</svg>`;
+  return png(svg);
+}
+
 /** Resize an arbitrary uploaded image into a square emoji-friendly PNG. */
 export async function resizeEmoji(buffer, { width = 128, height = 128 } = {}) {
   return sharp(buffer)
